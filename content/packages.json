@@ -1,0 +1,62 @@
+[
+  {
+    "name": "@deskmvc/cli",
+    "version": "0.1.0",
+    "bin": {
+      "desk-mvc": "./src/index.js"
+    },
+    "path": "packages/cli",
+    "readme": null
+  },
+  {
+    "name": "@deskmvc/db-sqlite",
+    "version": "0.1.0",
+    "exports": {
+      ".": "./src/index.ts",
+      "./settings": "./src/settings.ts"
+    },
+    "path": "packages/plugins/db-sqlite",
+    "readme": "# Workspace SQLite\n\n`@deskmvc/db-sqlite` uses Node’s built-in SQLite driver in Electron’s main process. Pass an open workspace to create or reopen `db.sqlite` in its root. A workspace-relative filename can override the default.\n\n```ts\nconst db = await openDatabase(await createWorkspace(directory));\ntry {\n  db.schema.exec(\"CREATE TABLE IF NOT EXISTS todos (id INTEGER PRIMARY KEY, title TEXT)\");\n  db.insert(\"todos\", { title: \"Example\" });\n  const todos = db.select(\"todos\", { title: \"Example\" });\n} finally {\n  db.close();\n}\n```\n\nUse `update(table, values, filter)` and `delete(table, filter)` with at least one filter column. Filters match all supplied values, including `null`. Use `schema.tables()` and `schema.columns(table)` to inspect the database. Pass application-owned SQL to `schema.exec()` and keep it in the main process.\n\nUse `openProjectDatabase(projectRoot, settings)` with the SQLite settings from the app config. A relative `filePath` resolves inside the default workspace. A `:project/` prefix resolves from the project folder, as in `:project/data/todo-db.sqlite`.\n"
+  },
+  {
+    "name": "@deskmvc/mvc",
+    "version": "0.1.0",
+    "exports": {
+      ".": "./src/index.ts",
+      "./desktop": "./src/desktop.ts",
+      "./preload": "./src/preload.cjs"
+    },
+    "path": "packages/mvc",
+    "readme": null
+  },
+  {
+    "name": "@deskmvc/state",
+    "version": "0.1.0",
+    "exports": {
+      ".": "./src/index.ts"
+    },
+    "path": "packages/state",
+    "readme": null
+  },
+  {
+    "name": "@deskmvc/ui",
+    "version": "0.1.0",
+    "exports": {
+      ".": "./src/index.ts",
+      "./styles.css": "./src/styles.css",
+      "./registry": "./registry.json"
+    },
+    "path": "packages/ui",
+    "readme": "# DeskMVC UI\n\nA dark desktop component library for React and TypeScript. It runs in the renderer and works with DeskMVC MVC or another React host. React is a peer dependency, and Marked parses Markdown into tokens that the library renders as React elements.\n\n## Use in an app\n\nAdd `@deskmvc/ui` as a workspace dependency. Import the stylesheet once in `app/styles.css`.\n\n```css\n@import \"@deskmvc/ui/styles.css\";\n```\n\nWrap each top-level view in `Theme`. Use `ApplicationShell` for a full-window view or compose the primitives directly inside `Theme` for smaller views.\n\n```tsx\nimport {\n  ApplicationShell, Card, Container, Heading, Sidebar, NavigationItem,\n  Stack, StatusBar, Text, Theme, TitleBar,\n} from \"@deskmvc/ui\";\n\nexport default function Projects() {\n  return (\n    <Theme>\n      <ApplicationShell\n        layoutKey=\"projects\"\n        titleBar={<TitleBar title=\"Projects\" />}\n        primarySidebar={<Sidebar title=\"Browse\"><NavigationItem selected>Active</NavigationItem></Sidebar>}\n        statusBar={<StatusBar>Ready</StatusBar>}\n      >\n        <Container>\n          <Stack gap=\"lg\">\n            <Heading level={1}>Active projects</Heading>\n            <Card title=\"Desktop\"><Text>In review</Text></Card>\n          </Stack>\n        </Container>\n      </ApplicationShell>\n    </Theme>\n  );\n}\n```\n\nEach shell region is optional. Add a `layoutKey` to persist pane sizes and visibility in local storage. Use the status controls to hide or reveal panes and drag their separators to resize. Focus a separator and use the arrow keys for fine adjustments, Shift+arrow for larger adjustments, and Home or End for the extents.\n\n## Design tokens\n\n| Category | Default |\n| --- | --- |\n| Surfaces | `--ui-bg` #141619, `--ui-surface` #1a1d21, `--ui-raised` #22262c, `--ui-hover` #292e36 |\n| Text and border | `--ui-text` #e6eaf0, `--ui-muted` #a7b0bf, `--ui-border` #373e48 |\n| Accent | `--ui-accent` #8bb8ff. Set `Theme accent=\"#9ad1b7\"` to change it. |\n| Semantic colors | `--ui-success` #81c7a3, `--ui-warning` #efc27b, `--ui-danger` #f1959e |\n| Spacing | `none`, `xs`, `sm`, `md`, `lg`, and `xl` correspond to 0, 4, 8, 12, 20, and 32 px. |\n| Density and typography | Controls have `sm`, `md`, and `lg` sizes. Text uses system sans-serif and code uses system monospace. |\n| Corners and overlays | 3 px and 5 px radii. Dialogs and floating menus use a shared overlay shadow. |\n\nThe CSS rules are scoped to `Theme`. The host owns its document-level margins and window integration. See [the stylesheet](src/styles.css) for token values and component states.\n\n## Stateful components\n\n- Compose `Form`, `FormField`, and labeled controls. Input-family controls and `Textarea` inherit their field label and error associations from `FormField`.\n- Provide rows and stable keys to `Table` and `DataGrid`. Give a grid column a `sortValue` to enable sorting and handle selection via `onSelect`.\n- Pass `open` and `onOpenChange` to modal dialogs and the command palette. The palette opens with Ctrl/Cmd+K when its shortcut is enabled.\n- Use `CodeEditor` for line-numbered plain-text editing. Tab inserts indentation and Shift+Tab moves focus out. `MarkdownEditor` adds a side-by-side preview.\n- `Terminal`, `FileExplorer`, and `Chat` consume host data and expose callbacks. The app decides how to execute a command, read or open a file, or send a message. The components work without Electron APIs.\n\n## Workbench and checks\n\nRun `pnpm cli example` and select `ui-workbench`. Use the component search, live controls, Properties and Source tabs, or open one of the five complete example layouts. The workbench uses local sample data.\n\n```sh\npnpm --filter @deskmvc/ui run registry\npnpm --filter @deskmvc/ui run test\npnpm --filter @deskmvc/ui-workbench run build\npnpm --filter @deskmvc/ui exec playwright install chromium\npnpm --filter @deskmvc/ui run test:visual\n```\n\nThe visual suite runs in headless Chromium. Screenshot baselines are platform-specific. Use `--update-snapshots` after reviewing an intentional design change. Read the [AI generation guide](AI.md) before generating application views.\n"
+  },
+  {
+    "name": "@deskmvc/workspace",
+    "version": "0.1.0",
+    "exports": {
+      ".": "./src/index.ts",
+      "./settings": "./src/settings.ts"
+    },
+    "path": "packages/plugins/workspace",
+    "readme": null
+  }
+]

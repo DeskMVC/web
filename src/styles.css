@@ -1,0 +1,36 @@
+:root { color-scheme: dark; font-family: system-ui, sans-serif; background: #101514; color: #edf5ef; }
+* { box-sizing: border-box; }
+body { max-width: 70rem; margin: auto; padding: 0 clamp(1.25rem, 5vw, 4rem); }
+header, footer { display: flex; align-items: center; justify-content: space-between; padding: 1.5rem 0; }
+header { border-bottom: 1px solid #334640; }
+footer { border-top: 1px solid #334640; }
+a { color: #aff0cb; text-underline-offset: .25em; }
+a:focus-visible { outline: 2px solid #aff0cb; outline-offset: 4px; }
+.brand { font: bold 1rem ui-monospace, monospace; color: inherit; text-decoration: none; }
+.hero { padding: clamp(3.5rem, 9vw, 7rem) 0 3rem; }
+.hero h1 { font-size: clamp(2.75rem, 8vw, 6rem); line-height: 1; letter-spacing: -.06em; max-width: 12ch; margin: 0 0 1.5rem; }
+p { color: #bdcdc5; line-height: 1.6; }
+.hero p { max-width: 44ch; font-size: 1.2rem; }
+.button { display: inline-block; margin-top: .75rem; padding: .8rem 1rem; border-radius: .35rem; background: #aff0cb; color: #14281e; font-weight: 700; text-decoration: none; }
+.examples { padding: 1.5rem 0 3.5rem; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; }
+.card { background: #18231f; border: 1px solid #334640; border-radius: .5rem; padding: 1rem 1.2rem; }
+.card h3 { margin: 0; }
+.card p { margin-bottom: 0; }
+header { flex-wrap: wrap; gap: 1rem; }
+header nav { display: flex; gap: clamp(.75rem, 4vw, 1.5rem); }
+header nav a[aria-current] { font-weight: 700; }
+.content { max-width: 52rem; padding: clamp(2rem, 5vw, 4rem) 0; overflow-wrap: anywhere; }
+.content h1 { font-size: clamp(2rem, 6vw, 3.75rem); line-height: 1.1; letter-spacing: -.04em; }
+.link-list { padding: 0; list-style: none; }
+.link-list li { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-top: 1px solid #334640; }
+.link-list span { color: #bdcdc5; }
+.prose { line-height: 1.6; }
+.prose h2 { margin-top: 2rem; }
+.prose pre, .prose blockquote { background: #18231f; padding: .85rem 1rem; margin-inline: 0; }
+.prose pre, .prose table { max-width: 100%; overflow-x: auto; }
+.prose table { display: block; border-collapse: collapse; }
+.prose th, .prose td { padding: .5rem .75rem; border: 1px solid #334640; }
+.prose img { max-width: 100%; height: auto; }
+.entry-list div { display: flex; flex-wrap: wrap; gap: .25rem 1rem; border-top: 1px solid #334640; padding: .5rem 0; }
+.entry-list dd { margin: 0; color: #bdcdc5; }

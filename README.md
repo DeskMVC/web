@@ -1,0 +1,23 @@
+# DeskMVC website
+
+Run `npm ci` and then `npm run dev`. Open the local URL Vite prints. Use `npm run build` to generate the static site in `dist/` and `npm run preview` to check that build.
+
+## Blog
+
+Add a Markdown file to `content/posts/` with an H1 for the title. The filename becomes the URL slug. Posts sort by filename in descending order. Use a `YYYY-MM-DD-` filename prefix for chronological sorting.
+
+## Package docs
+
+The site reads the checked-in package snapshot in `content/packages.json`. To refresh it from a DeskMVC checkout, run:
+
+```sh
+npm run sync:docs -- /path/to/desk-mvc
+```
+
+The script discovers package manifests under `packages/` and includes any package README. Packages without a README show their manifest entry points and a link to their source. The generated snapshot lets the site build on its own.
+
+GitHub Pages uses hash URLs for blog and docs routes, so direct visits work without server-side routing. A React deployment would publish the contents of `dist/`.
+
+## License
+
+The DeskMVC website package is licensed under the [MIT License](LICENSE). Package documentation imported from the DeskMVC framework follows the terms of its [source repository](https://github.com/DeskMVC/dev).
