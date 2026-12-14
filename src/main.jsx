@@ -4,13 +4,7 @@ import Markdown, { defaultUrlTransform } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import packages from '../content/packages.json'
 import './styles.css'
-
-const source = 'https://github.com/DeskMVC/dev'
-const examples = [
-  ['Greeting', 'greeting', 'Follow a request from a React view through a controller and model.'],
-  ['Notes Workspace', 'notes-workspace', 'Load and save local Markdown files from an editor.'],
-  ['Todo DB SQLite', 'todo-db-sqlite', 'Manage tasks stored in a local SQLite database.'],
-]
+import { Home, SiteFooter, SiteHeader, source } from './Home.jsx'
 
 const posts = Object.entries(
   import.meta.glob('../content/posts/*.md', { eager: true, query: '?raw', import: 'default' }),
@@ -35,27 +29,6 @@ function subscribe(callback) {
 
 function readRoute() {
   return window.location.hash.slice(1) || '/'
-}
-
-function Landing() {
-  return <>
-    <section className="hero">
-      <h1>MVC for Electron apps</h1>
-      <p>DeskMVC is a minimal desktop framework for TypeScript and React. Controllers and models run in Electron’s main process. React views receive controller responses over IPC.</p>
-      <a className="button" href="#/docs">Read the docs</a>
-    </section>
-    <section className="examples" aria-labelledby="examples">
-      <h2 id="examples">Example apps</h2>
-      <div className="cards">
-        {examples.map(([title, slug, description]) => (
-          <article className="card" key={slug}>
-            <h3><a href={`${source}/tree/main/examples/${slug}`}>{title}</a></h3>
-            <p>{description}</p>
-          </article>
-        ))}
-      </div>
-    </section>
-  </>
 }
 
 function Blog({ post }) {
@@ -146,9 +119,12 @@ function App() {
   let title = 'Page not found'
   let page = <NotFound />
 
-  if (route === '/') {
+  const homeSection = ['/architecture', '/examples'].includes(route) ? section : null
+  const isHome = route === '/' || Boolean(homeSection)
+
+  if (isHome) {
     title = 'MVC for Electron'
-    page = <Landing />
+    page = <Home />
   } else if (route === '/blog' || (post && !rest.length)) {
     title = post?.title || 'Blog'
     page = <Blog post={post} />
@@ -159,20 +135,19 @@ function App() {
 
   useEffect(() => {
     document.title = `DeskMVC · ${title}`
-    window.scrollTo(0, 0)
-  }, [route, title])
+    if (homeSection) {
+      const target = document.getElementById(homeSection)
+      target?.focus({ preventScroll: true })
+      target?.scrollIntoView()
+    } else {
+      window.scrollTo(0, 0)
+    }
+  }, [route, title, homeSection])
 
   return <>
-    <header>
-      <a className="brand" href="#/">DeskMVC</a>
-      <nav aria-label="Main navigation">
-        <a href="#/docs" aria-current={section === 'docs' ? 'location' : undefined}>Docs</a>
-        <a href="#/blog" aria-current={section === 'blog' ? 'location' : undefined}>Blog</a>
-        <a href={source}>GitHub</a>
-      </nav>
-    </header>
-    <main>{page}</main>
-    <footer><a href="https://github.com/DeskMVC">DeskMVC on GitHub</a></footer>
+    <SiteHeader section={section} />
+    <main className={isHome ? undefined : 'site-container'}>{page}</main>
+    <SiteFooter />
   </>
 }
 
