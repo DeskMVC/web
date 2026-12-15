@@ -1,11 +1,14 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
+import { BetaNotice } from './components/BetaNotice'
 import { SiteFooter, SiteHeader } from './components/SiteChrome'
 import { Blog, posts } from './pages/Blog'
-import { Docs, PackageDocs, packages, packageSlug } from './pages/Docs'
+import { Docs, docTopics, packages, packageSlug } from './pages/Docs'
 import { ExampleProject, Examples, examples } from './pages/Examples'
 import { Home } from './pages/Home'
 import { NotFound } from './pages/NotFound'
+import { Plugins, plugins } from './pages/Plugins'
+import { SitePolicy, sitePolicies } from './pages/SitePolicies'
 import './styles.css'
 import './home.css'
 
@@ -20,11 +23,17 @@ function readRoute() {
 }
 
 function App() {
-  const route = useSyncExternalStore(subscribe, readRoute)
+  const location = useSyncExternalStore(subscribe, readRoute)
+  const [route, docHeading] = location.startsWith('/docs')
+    ? location.split('#', 2)
+    : [location]
   const [, section, slug, ...rest] = route.split('/')
   const isBlogArchive = route === '/blog/archives'
   const post = section === 'blog' ? posts.find(entry => entry.slug === slug) : undefined
   const entry = section === 'docs' ? packages.find(item => packageSlug(item) === slug) : undefined
+  const docTopic = section === 'docs' && !rest.length
+    ? docTopics.find(item => item.slug === (slug === 'overview' ? 'quickstart' : slug ?? 'introduction'))
+    : undefined
   const example = section === 'examples' && !rest.length && examples.find(([, , id]) => id === slug)
   let title = 'Page not found'
   let page = <NotFound />
@@ -32,6 +41,9 @@ function App() {
   const homeSection = route === '/architecture' ? 'architecture' : null
   const isHome = route === '/' || Boolean(homeSection)
   const isExamples = route === '/examples' || Boolean(example)
+  const isDocs = route === '/docs/packages' || Boolean(docTopic || (entry && !rest.length))
+  const plugin = section === 'plugins' && !rest.length ? plugins.find(item => item.slug === slug) : undefined
+  const policy = sitePolicies.find(item => item.path === route)
 
   if (isHome) {
     title = 'MVC for Electron'
@@ -42,9 +54,15 @@ function App() {
   } else if (route === '/blog' || isBlogArchive || (post && !rest.length)) {
     title = isBlogArchive ? 'Blog archives' : post?.title || 'Blog'
     page = <Blog post={isBlogArchive ? undefined : post} archive={isBlogArchive} />
-  } else if (route === '/docs' || (entry && !rest.length)) {
-    title = entry?.name || 'Package docs'
-    page = entry ? <PackageDocs entry={entry} /> : <Docs />
+  } else if (isDocs) {
+    title = docTopic?.title ?? entry?.name ?? 'Package docs'
+    page = <Docs entry={entry} topic={docTopic} route={route} activeHeading={docHeading} />
+  } else if (route === '/plugins' || plugin) {
+    title = plugin?.title ?? 'Plugins'
+    page = <Plugins plugin={plugin} />
+  } else if (policy) {
+    title = policy.title
+    page = <SitePolicy policy={policy} />
   }
 
   useEffect(() => {
@@ -53,15 +71,18 @@ function App() {
       const target = document.getElementById(homeSection)
       target?.focus({ preventScroll: true })
       target?.scrollIntoView()
-    } else {
+    } else if (!isDocs || !docHeading) {
       window.scrollTo(0, 0)
     }
-  }, [route, title, homeSection])
+  }, [route, title, homeSection, isDocs, docHeading])
 
   return <>
     <SiteHeader section={section} />
-    <main className={isHome || isExamples ? undefined : 'site-container'}>{page}</main>
-    <SiteFooter />
+    <main>
+      <BetaNotice />
+      {page}
+    </main>
+    <SiteFooter route={route} />
   </>
 }
 

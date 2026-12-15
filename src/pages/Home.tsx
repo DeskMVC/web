@@ -1,100 +1,288 @@
 import {
-  ArrowRight, Check, CodeXml, Database, ExternalLink,
-  Layers, Monitor, Workflow,
+  ArrowRight, Braces, Check, CodeXml, Command, Copy, Database, ExternalLink,
+  FileCode, Folder, Layers, List, Monitor, Palette, PanelsTopLeft, Table2, Terminal,
 } from 'lucide-react'
-import { examples, exampleSource } from './Examples'
+import { useRef, useState } from 'react'
+import { CodeBlock } from '../components/CodeBlock'
 import { source } from '../repository'
-import blueprint from '../assets/blueprint.webp'
-import blogController from '../assets/blog-controller.png'
+import blueprint from '../assets/architecture-blueprint.webp'
+import dataManagement from '../assets/data-management.webp'
+import greeting from '../assets/greeting.webp'
+import notesWorkspace from '../assets/notes-workspace.webp'
+import workbench from '../assets/ui-workbench.webp'
+import { posts } from './Blog'
 
-const features = [
-  [Database, 'Models', 'Encapsulate your business logic and manage access to data, files and platform services.'],
-  [Monitor, 'Views', 'Build interactive application views with React and TypeScript.'],
-  [Workflow, 'Controllers', 'Handle application actions, coordinate models and deliver data to views.'],
-  [CodeXml, 'Local Stack', 'Develop with TypeScript, React and Electron using familiar tools and the modern JavaScript ecosystem.'],
+const benefits = [
+  [Layers, 'A complete application architecture', 'Models, controllers, views, routing and layouts. Already connected.'],
+  [PanelsTopLeft, 'Desktop-first components', 'Application shells, resizable panels, data grids and command palettes.'],
+  [Database, 'Connected to everything', 'Local files, databases, cloud services and extensible plugins.'],
+  [Braces, 'Built for AI-assisted development', 'Predictable conventions, reusable components and a discoverable architecture.'],
 ] as const
 
-function GetStarted() {
-  return <a className="home-button" href={`${source}#examples`}>Get Started <ArrowRight size={19} aria-hidden="true" /></a>
-}
+const controllerCode = `import type { Request, Response }
+  from "@deskmvc/mvc";
+import { createGreeting }
+  from "../../models/greeting.ts";
 
-function CodePreview() {
-  return <a className="code-window" href="https://github.com/DeskMVC/core/blob/main/examples/blog/app/controllers/posts/posts.controller.ts">
-    <img src={blogController} alt="View the Blog example’s PostsController source, shown alongside its project file tree" width="1681" height="936" />
-  </a>
+export default class IndexController {
+  indexAction(
+    _req: Request,
+    res: Response,
+  ) {
+    res.send({
+      message: createGreeting(),
+    });
+  }
+}`
+
+const viewCode = `import { Heading }
+  from "@deskmvc/ui";
+
+export default function Home(
+  { message }: { message: string }
+) {
+  return <Heading level={1}>
+    {message}
+  </Heading>;
+}`
+
+const uiTopics = [
+  [PanelsTopLeft, 'Application Shell', '#/docs/application-shells'],
+  [Table2, 'Data Grids', '#/examples/ui-workbench'],
+  [List, 'Forms', '#/docs/forms-and-controls'],
+  [Layers, 'Layouts', '#/docs/layout-and-composition'],
+  [Command, 'Command Palette', '#/docs/application-shells#adding-a-command-palette'],
+  [Palette, 'Themes', '#/docs/themes-and-design-tokens'],
+] as const
+
+const showcase = [
+  {
+    title: 'Notes Workspace',
+    Icon: Layers,
+    description: 'Browse, create and edit Markdown notes in a local workspace.',
+    image: notesWorkspace,
+    width: 2000,
+    height: 1458,
+    alt: 'Markdown editor with saved notes in the navigation sidebar',
+    href: '#/examples/notes-workspace',
+  },
+  {
+    title: 'UI Workbench',
+    Icon: PanelsTopLeft,
+    description: 'Explore components, change their properties live and try complete layouts with shared theme tokens.',
+    image: workbench,
+    width: 1946,
+    height: 1564,
+    alt: 'UI Workbench showing a live Button preview with configurable properties',
+    href: '#/examples/ui-workbench',
+  },
+  {
+    title: 'Data Management',
+    Icon: Database,
+    description: 'Filter and sort sample project records, select a row and inspect its details.',
+    image: dataManagement,
+    width: 1200,
+    height: 660,
+    alt: 'Workbench data management layout with a sortable project grid and row inspector',
+    href: '#/examples/ui-workbench',
+  },
+] as const
+
+const startCommand = 'npx @deskmvc/cli new my-desktop-app'
+
+function StartBanner() {
+  const command = useRef<HTMLElement>(null)
+  const [copyStatus, setCopyStatus] = useState('')
+
+  async function copyCommand() {
+    try {
+      await navigator.clipboard.writeText(startCommand)
+      setCopyStatus('Command copied')
+    } catch {
+      const selection = window.getSelection()
+      if (selection && command.current) {
+        const range = document.createRange()
+        range.selectNodeContents(command.current)
+        selection.removeAllRanges()
+        selection.addRange(range)
+      }
+      setCopyStatus('Command selected. Copy it with your keyboard.')
+    }
+  }
+
+  return <section className="site-container start-showcase" aria-labelledby="cta-title">
+    <div className="start-banner">
+      <Terminal className="start-icon" aria-hidden="true" />
+      <div>
+        <h2 id="cta-title">Get started in minutes.</h2>
+        <p>Create a project with the DeskMVC CLI and open it in Electron.</p>
+      </div>
+      <div className="start-command">
+        <code ref={command}>{startCommand}</code>
+        <button type="button" onClick={copyCommand} aria-label="Copy Quickstart command">
+          {copyStatus === 'Command copied' ? <Check size={17} aria-hidden="true" /> : <Copy size={17} aria-hidden="true" />}
+        </button>
+        <span className="start-copy-status" role="status">{copyStatus}</span>
+      </div>
+      <a className="home-button" href="#/docs/quickstart">Get Started <ArrowRight size={17} aria-hidden="true" /></a>
+    </div>
+  </section>
 }
 
 export function Home() {
-  return <div className="home">
+  const latestPosts = posts.slice(0, 3)
+
+  return <div className="home landing">
     <section className="home-hero">
       <div className="site-container hero-inner">
         <div className="hero-copy">
           <h1>Full-stack development for the desktop.</h1>
-          <p>Build desktop applications with the architecture and tools you already know. DeskMVC brings together TypeScript, React and Electron in a minimal Model-View-Controller framework.</p>
+          <p>Build powerful desktop applications with TypeScript, React and Electron. A complete MVC framework with a native desktop UI library, extensible plugins and first-class support for AI-assisted development.</p>
           <div className="hero-actions">
-            <GetStarted />
+            <a className="home-button" href="#/docs/quickstart">Get Started <ArrowRight size={19} aria-hidden="true" /></a>
             <a className="home-button outline-button" href={source}>View on GitHub <ExternalLink size={17} aria-hidden="true" /></a>
           </div>
-          <ul className="hero-meta" aria-label="Website license and framework technologies">
-            <li><a href="./LICENSE">MIT License</a></li><li>TypeScript</li><li>Electron</li><li>React</li>
-          </ul>
+          <p className="hero-license"><a href="#/license">Open source · MIT License</a></p>
         </div>
-        <div className="hero-art" aria-hidden="true"><img src={blueprint} alt="" width="1200" height="800" /></div>
+        <div className="hero-art" aria-hidden="true">
+          <img src={blueprint} alt="" width={1536} height={1024} fetchPriority="high" />
+        </div>
       </div>
     </section>
 
-    <div className="site-container home-body">
-      <ul className="feature-grid" aria-label="DeskMVC features">
-        {features.map(([Icon, title, description]) => <li key={title}>
+    <div className="site-container">
+      <ul className="feature-grid" aria-label="DeskMVC developer benefits">
+        {benefits.map(([Icon, title, description]) => <li key={title}>
           <Icon aria-hidden="true" />
           <h2>{title}</h2>
           <p>{description}</p>
         </li>)}
       </ul>
 
-      <section id="architecture" className="architecture" aria-labelledby="architecture-title" tabIndex={-1}>
-        <CodePreview />
-        <div>
-          <h2 id="architecture-title">Welcome to the local stack.</h2>
-          <p>Everything you know and love about full-stack web development, without the web server. Build complete desktop applications using familiar architectural patterns, modern development tools and the JavaScript ecosystem.</p>
-          <ul className="architecture-list">
-            <li><Check aria-hidden="true" /> Create and build your first desktop application in 15 minutes.</li>
-            <li><Check aria-hidden="true" /> Develop your entire application in TypeScript and React.</li>
-            <li><Check aria-hidden="true" /> Work directly with local files, databases and native services.</li>
-            <li><Check aria-hidden="true" /> Integrate AI models, APIs and external services.</li>
-            <li><Check aria-hidden="true" /> Distribute standalone applications for macOS, Windows and Linux.</li>
-          </ul>
+      <section id="architecture" className="landing-section landing-architecture" aria-labelledby="architecture-title" tabIndex={-1}>
+        <div className="landing-heading">
+          <h2 id="architecture-title">From controller to application.</h2>
+          <p>The controller sends a message with <code>res.send()</code>. DeskMVC resolves the view and delivers that message as a React prop inside Electron.</p>
         </div>
-      </section>
-
-      <section className="foundation" aria-labelledby="foundation-title">
-        <Layers aria-hidden="true" />
-        <h2 id="foundation-title">The right foundation for real tools.</h2>
-        <p>Build data tools, internal utilities, content management systems and AI applications with a desktop runtime and a familiar web stack.</p>
-      </section>
-
-      <section id="examples" className="home-examples" aria-labelledby="examples-title" tabIndex={-1}>
-        <div className="examples-heading">
-          <h2 id="examples-title">Example Applications</h2>
-          <a href="#/examples">View all examples <ArrowRight size={18} aria-hidden="true" /></a>
+        <div className="controller-flow">
+          <figure>
+            <figcaption><FileCode aria-hidden="true" /><div><strong>Controller</strong><code>index.controller.ts</code></div></figcaption>
+            <CodeBlock code={controllerCode} language="typescript" />
+            <ArrowRight className="flow-arrow" aria-hidden="true" />
+          </figure>
+          <figure>
+            <figcaption><CodeXml aria-hidden="true" /><div><strong>View (React)</strong><code>index.tsx</code></div></figcaption>
+            <CodeBlock code={viewCode} language="tsx" />
+            <ArrowRight className="flow-arrow" aria-hidden="true" />
+          </figure>
+          <figure>
+            <figcaption><Monitor aria-hidden="true" /><div><strong>The result</strong><span>Running in Electron</span></div></figcaption>
+            <div className="flow-result">
+              <img src={greeting} alt="The Greeting desktop application displaying Hello, DeskMVC!" width={1536} height={1024} loading="lazy" />
+            </div>
+          </figure>
         </div>
-        <div className="example-grid">
-          {examples.slice(0, 3).map(([Icon, title, slug, description]) => <article key={slug}>
-            <a href={exampleSource(slug)} className="example-card">
-              <h3><Icon aria-hidden="true" /> {title}</h3>
-              <p>{description}</p>
-            </a>
-          </article>)}
-        </div>
+        <a className="landing-link" href="#/examples/greeting">Explore the Greeting example <ArrowRight size={17} aria-hidden="true" /></a>
       </section>
     </div>
 
-    <section className="home-cta" aria-labelledby="cta-title">
+    <section className="landing-section landing-dark ui-showcase" aria-labelledby="ui-title">
       <div className="site-container">
-        <h2 id="cta-title">Get started in minutes.</h2>
-        <p>Clone the repo and run an example to build your first app.</p>
-        <GetStarted />
+        <div className="landing-heading">
+          <h2 id="ui-title">Everything a desktop application needs.</h2>
+          <p>Build desktop interfaces from <code>@deskmvc/ui</code> components. The Workbench lets you try them with live controls and see how they fit together in complete layouts.</p>
+        </div>
+        <div className="ui-showcase-grid">
+          <figure className="workbench-preview">
+            <div className="workbench-window">
+              <div className="workbench-titlebar" aria-hidden="true"><span /><span /><span /><strong>DeskMVC UI Workbench</strong></div>
+              <img src={dataManagement} alt="UI Workbench Data Management layout showing project navigation, a sortable table and a record inspector" width={1200} height={660} loading="lazy" />
+            </div>
+            <figcaption>UI Workbench</figcaption>
+          </figure>
+          <div className="component-preview">
+            <ul className="component-topics">
+              {uiTopics.map(([Icon, label, href]) => <li key={label}>
+                <a href={href}><Icon aria-hidden="true" />{label}</a>
+              </li>)}
+            </ul>
+            <a className="landing-link" href="#/docs/ui-library">Explore the UI library <ArrowRight size={17} aria-hidden="true" /></a>
+          </div>
+        </div>
       </div>
     </section>
+
+    <section id="examples" className="site-container landing-section" aria-labelledby="examples-title" tabIndex={-1}>
+      <div className="landing-heading landing-heading-row">
+        <h2 id="examples-title">Example applications</h2>
+        <a className="landing-link" href="#/examples">View all examples <ArrowRight size={17} aria-hidden="true" /></a>
+      </div>
+      <div className="example-grid landing-examples">
+        {showcase.map(({ title, Icon, description, image, width, height, alt, href }) => <article className="application-card" key={title}>
+          <a href={href} className="application-card-link">
+            <div className="application-card-image">
+              <img src={image} alt={alt} width={width} height={height} loading="lazy" />
+            </div>
+            <div className="application-card-copy">
+              <h3><Icon size={22} aria-hidden="true" />{title}</h3>
+              <div><p>{description}</p><ArrowRight size={19} aria-hidden="true" /></div>
+            </div>
+          </a>
+          {title === 'Data Management' && <a className="landing-link application-card-related" href="#/examples/todo-db-sqlite">See SQLite connectivity in Todo Database <ArrowRight size={16} aria-hidden="true" /></a>}
+        </article>)}
+      </div>
+    </section>
+
+    <section className="landing-section landing-dark agent-showcase" aria-labelledby="agent-title">
+      <div className="site-container landing-split">
+        <div className="landing-heading">
+          <h2 id="agent-title">Designed for developers. Understood by agents.</h2>
+          <p>DeskMVC’s conventions give a coding agent a clear place to put business logic, connect an action and render a view.</p>
+          <ul className="agent-resources">
+            <li><Check aria-hidden="true" /><span><strong>Predictable project structure.</strong> Routes map to controllers and matching React views.</span></li>
+            <li><Check aria-hidden="true" /><span><strong>Documented plugins.</strong> Agents can follow examples for files, databases and cloud services. <a href="#/plugins">Browse plugins</a></span></li>
+            <li><Check aria-hidden="true" /><span><strong>Component registry.</strong> Agents can look up props, defaults and composition rules. <a href="#/docs/component-registry">Read the registry guide</a></span></li>
+          </ul>
+          <a className="landing-link" href="#/docs/developing-with-ai">Developing with AI <ArrowRight size={17} aria-hidden="true" /></a>
+        </div>
+        <figure className="agent-tree">
+          <figcaption><i aria-hidden="true" /><i aria-hidden="true" /><i aria-hidden="true" /><strong>DeskMVC project structure</strong></figcaption>
+          <ul>
+            <li><Folder aria-hidden="true" />app/
+              <ul>
+                <li><Folder aria-hidden="true" />controllers/
+                  <ul>
+                    <li><Folder aria-hidden="true" />index/
+                      <ul>
+                        <li><FileCode aria-hidden="true" />index.controller.ts</li>
+                        <li><CodeXml aria-hidden="true" />index.tsx</li>
+                      </ul>
+                    </li>
+                  </ul>
+                </li>
+                <li><Folder aria-hidden="true" />models/
+                  <ul><li><FileCode aria-hidden="true" />greeting.ts</li></ul>
+                </li>
+                <li><CodeXml aria-hidden="true" />Layout.tsx</li>
+              </ul>
+            </li>
+          </ul>
+        </figure>
+      </div>
+    </section>
+
+    <StartBanner />
+
+    {latestPosts.length > 0 && <section className="site-container landing-section landing-blog" aria-labelledby="home-blog-title">
+      <div className="landing-heading landing-heading-row">
+        <h2 id="home-blog-title">Latest from the blog</h2>
+        <a className="landing-link" href="#/blog">View blog <ArrowRight size={17} aria-hidden="true" /></a>
+      </div>
+      <ul className="landing-posts">
+        {latestPosts.map(post => <li key={post.slug}>
+          <a href={`#/blog/${post.slug}`}>{post.title} <ArrowRight size={17} aria-hidden="true" /></a>
+        </li>)}
+      </ul>
+    </section>}
   </div>
 }

@@ -1,0 +1,88 @@
+.site-header-actions {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+}
+
+.contribute-trigger,
+.contribute-submit {
+  border: 0;
+  border-radius: .5rem;
+  background: #65abff;
+  color: #06172b;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 750;
+}
+
+.contribute-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: .42rem;
+  padding: .55rem .85rem;
+}
+
+.contribute-trigger:hover { background: #a0caff; }
+
+.contribute-panel {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(100%, 34rem);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: clamp(1.15rem, 4vw, 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-inline-start: 1px solid #344452;
+  background: #151d25;
+  color: #f0f5fc;
+  color-scheme: dark;
+  box-shadow: -1rem 0 4rem #0006;
+}
+
+.contribute-panel::backdrop { background: #030b16b8; }
+.contribute-heading { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
+.contribute-heading h2 { margin: 0; font-size: clamp(1.32rem, 4vw, 1.65rem); }
+.contribute-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: .4rem;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.contribute-close:hover { background: #253647; }
+.contribute-panel p { color: #c6d1de; line-height: 1.5; }
+.contribute-panel form { display: grid; gap: .55rem; }
+.contribute-panel label { margin-top: .45rem; font-weight: 650; }
+.contribute-panel :is(input[type="text"], select, textarea) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: .7rem .8rem;
+  border: 1px solid #465464;
+  border-radius: .45rem;
+  background: #0f1921;
+  color: inherit;
+  font: inherit;
+}
+.contribute-panel textarea { resize: vertical; min-height: 7rem; }
+.contribute-panel .contribute-caption { margin: .2rem 0 0; font-size: .87rem; }
+.contribute-submit { display: flex; align-items: center; justify-content: center; gap: .5rem; padding: .7rem 1rem; margin-top: .4rem; }
+.contribute-submit:hover { background: #a0caff; }
+.contribute-panel :focus-visible, .contribute-trigger:focus-visible { outline: 2px solid #89c6ff; outline-offset: 3px; }
+
+@media (max-width: 680px) {
+  .site-header-actions { margin-inline-start: auto; }
+}
+
+@media (max-width: 380px) {
+  .site-header-actions .star-link { display: none; }
+}

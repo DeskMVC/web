@@ -4,6 +4,7 @@ import {
 } from 'lucide-react'
 import { CodeBlock } from '../components/CodeBlock'
 import { ExampleSection } from '../components/ExampleSection'
+import { ProjectLayout } from '../components/ProjectLayout'
 import { GreetingGuide } from './GreetingGuide'
 import { NotesWorkspaceGuide } from './NotesWorkspaceGuide'
 import { TodoDatabaseGuide } from './TodoDatabaseGuide'
@@ -146,7 +147,7 @@ function ExampleSidebar({ slug, title }: { slug: Example[2]; title: string }) {
 
     <nav className="project-sidebar-panel" aria-labelledby="other-examples-title">
       <h2 id="other-examples-title">Other examples</h2>
-      <ul className="other-examples">
+      <ul className="project-sidebar-links">
         {examples.filter(([, , otherSlug]) => otherSlug !== slug).map(([Icon, name, otherSlug]) => <li key={otherSlug}>
           <a href={`#/examples/${otherSlug}`}><Icon size={16} aria-hidden="true" /> {name}</a>
         </li>)}
@@ -181,21 +182,19 @@ export function Examples() {
 }
 
 export function ExampleProject({ example: [, title, slug, description] }: { example: Example }) {
-  return <div className="home">
-    <article className="site-container examples-page project-layout" aria-labelledby="project-title">
-      <div className="project-detail">
-        <a href="#/examples">All examples</a>
-        <ExampleSection title={title} headingLevel={1} headingId="project-title" screenshot={<ExampleScreenshot slug={slug} />}>
-          <p>{description}</p>
-        </ExampleSection>
-      </div>
-      <ExampleSidebar title={title} slug={slug} />
-      {slug === 'greeting' && <GreetingGuide />}
-      {slug === 'notes-workspace' && <NotesWorkspaceGuide />}
-      {slug === 'todo-db-sqlite' && <TodoDatabaseGuide />}
-      {slug === 'layouts' && <LayoutsGuide />}
-      {slug === 'ui-workbench' && <UIWorkbenchGuide />}
-      {slug === 'blog' && <BlogExampleGuide />}
-    </article>
-  </div>
+  return <ProjectLayout titleId="project-title">
+    <div className="project-detail">
+      <a href="#/examples">All examples</a>
+      <ExampleSection title={title} headingLevel={1} headingId="project-title" screenshot={<ExampleScreenshot slug={slug} />}>
+        <p>{description}</p>
+      </ExampleSection>
+    </div>
+    <ExampleSidebar title={title} slug={slug} />
+    {slug === 'greeting' && <GreetingGuide />}
+    {slug === 'notes-workspace' && <NotesWorkspaceGuide />}
+    {slug === 'todo-db-sqlite' && <TodoDatabaseGuide />}
+    {slug === 'layouts' && <LayoutsGuide />}
+    {slug === 'ui-workbench' && <UIWorkbenchGuide />}
+    {slug === 'blog' && <BlogExampleGuide />}
+  </ProjectLayout>
 }
