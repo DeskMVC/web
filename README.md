@@ -4,7 +4,7 @@ Run `npm ci` and then `npm run dev`. Open the local URL Vite prints. Use `npm ru
 
 ## Blog
 
-Add a Markdown file to `content/posts/` with an H1 for the title. The filename becomes the URL slug. Posts sort by filename in descending order. Use a `YYYY-MM-DD-` filename prefix for chronological sorting.
+Add a Markdown file to `content/posts/` with an H1 title and an opening paragraph for the index intro. The filename becomes the URL slug. Use a `YYYY-MM-DD-` filename prefix to sort newer posts first. Undated posts follow dated posts, and filenames break ties. The index expands the latest post and shows intros for up to five older posts. The archives list every post. The `archives` slug is reserved.
 
 ## Package docs
 

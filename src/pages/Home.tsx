@@ -1,61 +1,18 @@
 import {
   ArrowRight, Check, CodeXml, Database, ExternalLink,
-  FileText, Layers, MessageCircle, Monitor, Star, Workflow,
+  Layers, Monitor, Workflow,
 } from 'lucide-react'
-import blueprint from './assets/blueprint.webp'
-import blogController from './assets/blog-controller.png'
-import './home.css'
-
-export const source = 'https://github.com/DeskMVC/dev'
+import { examples, exampleSource } from './Examples'
+import { source } from '../repository'
+import blueprint from '../assets/blueprint.webp'
+import blogController from '../assets/blog-controller.png'
 
 const features = [
   [Database, 'Models', 'Encapsulate your business logic and manage access to data, files and platform services.'],
-  [Monitor, 'Views', 'Build interactive application interfaces with React and TypeScript.'],
+  [Monitor, 'Views', 'Build interactive application views with React and TypeScript.'],
   [Workflow, 'Controllers', 'Handle application actions, coordinate models and deliver data to views.'],
   [CodeXml, 'Local Stack', 'Develop with TypeScript, React and Electron using familiar tools and the modern JavaScript ecosystem.'],
-]
-
-const examples = [
-  [MessageCircle, 'Greeting', 'greeting', 'Follow a request from a React view through a controller and model.'],
-  [FileText, 'Notes Workspace', 'notes-workspace', 'Load and save local Markdown files from an editor.'],
-  [Database, 'Todo DB SQLite', 'todo-db-sqlite', 'Manage tasks stored in a local SQLite database.'],
-]
-
-function Brand() {
-  return <a className="site-brand" href="#/">
-    <Layers aria-hidden="true" /> DeskMVC
-  </a>
-}
-
-function SiteLinks({ section }) {
-  return <>
-    <a href="#/docs" aria-current={section === 'docs' ? 'location' : undefined}>Docs</a>
-    <a href="#/examples">Examples</a>
-    <a href="#/architecture">Architecture</a>
-    <a href="#/blog" aria-current={section === 'blog' ? 'location' : undefined}>Blog</a>
-    <a href={source}>GitHub <ExternalLink size={14} aria-hidden="true" /></a>
-  </>
-}
-
-export function SiteHeader({ section }) {
-  return <header className="site-bar">
-    <div className="site-container site-bar-inner">
-      <Brand />
-      <nav aria-label="Main navigation"><SiteLinks section={section} /></nav>
-      <a className="star-link" href={source}><Star size={15} fill="currentColor" aria-hidden="true" /> Star</a>
-    </div>
-  </header>
-}
-
-export function SiteFooter() {
-  return <footer className="site-bar site-footer">
-    <div className="site-container site-bar-inner">
-      <Brand />
-      <nav aria-label="Footer navigation"><SiteLinks /></nav>
-      <a className="license-link" href="./LICENSE">MIT License</a>
-    </div>
-  </footer>
-}
+] as const
 
 function GetStarted() {
   return <a className="home-button" href={`${source}#examples`}>Get Started <ArrowRight size={19} aria-hidden="true" /></a>
@@ -119,11 +76,11 @@ export function Home() {
       <section id="examples" className="home-examples" aria-labelledby="examples-title" tabIndex={-1}>
         <div className="examples-heading">
           <h2 id="examples-title">Example Applications</h2>
-          <a href={`${source}/tree/main/examples`}>View all examples <ArrowRight size={18} aria-hidden="true" /></a>
+          <a href="#/examples">View all examples <ArrowRight size={18} aria-hidden="true" /></a>
         </div>
         <div className="example-grid">
-          {examples.map(([Icon, title, slug, description]) => <article key={slug}>
-            <a href={`${source}/tree/main/examples/${slug}`} className="example-card">
+          {examples.slice(0, 3).map(([Icon, title, slug, description]) => <article key={slug}>
+            <a href={exampleSource(slug)} className="example-card">
               <h3><Icon aria-hidden="true" /> {title}</h3>
               <p>{description}</p>
             </a>

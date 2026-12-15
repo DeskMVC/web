@@ -100,8 +100,89 @@
 .example-card h3 { display: flex; align-items: center; gap: .75rem; font-size: 1.2rem; margin-bottom: .45rem; }
 .example-card svg { flex: 0 0 2rem; width: 2rem; height: 2rem; stroke-width: 1.65; }
 
+.examples-page { padding-block: clamp(2rem, 6vw, 4rem); }
+.examples-page h1 { font-size: clamp(2rem, 5vw, 3.5rem); }
+.examples-list { list-style: none; margin: 1.5rem 0 0; padding: 0; }
+.catalog-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid #d2dae0;
+  border-radius: .65rem;
+}
+.screenshot-placeholder, .screenshot-frame { aspect-ratio: 3 / 2; }
+.screenshot-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  background: #eaf0f3;
+  color: #4a6274;
+  border-bottom: 1px solid #d2dae0;
+  font-size: .85rem;
+}
+.screenshot-frame { width: 100%; overflow: hidden; }
+.example-screenshot { display: block; width: 100%; height: 100%; object-fit: cover; }
+.catalog-card-copy { display: flex; flex: 1; flex-direction: column; padding: 1rem 1.15rem 1.2rem; }
+.catalog-card-copy h2 { margin-bottom: .45rem; font-size: 1.2rem; }
+.catalog-card-copy p, .example-card p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.project-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: auto; padding-top: 1rem; }
+.project-action {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .5rem .65rem;
+  border: 1px solid #788e9e;
+  border-radius: .4rem;
+  font-size: .85rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+.home a.primary-project-action { background: #142b3b; color: #fff; border-color: #142b3b; }
+.project-action:hover { text-decoration: underline; }
+.project-layout { display: grid; align-items: start; gap: 2rem clamp(1.5rem, 5vw, 4rem); }
+.project-sidebar { display: grid; gap: 1rem; min-width: 0; }
+.project-source { justify-content: center; min-height: 2.6rem; }
+.project-sidebar-panel { padding: .9rem 1rem; border: 1px solid #d2dae0; border-radius: .65rem; }
+.project-sidebar-panel h2 { display: flex; align-items: center; gap: .45rem; font-size: 1.1rem; }
+.project-sidebar-panel h3 { margin-top: .8rem; font-size: .9rem; letter-spacing: normal; }
+.project-sidebar-panel p { margin-top: .55rem; font-size: .9rem; }
+.project-sidebar-panel .code-block { margin-block: .65rem; font-size: .85rem; }
+.other-examples { list-style: none; padding: 0; margin: .55rem 0 0; }
+.other-examples a { display: flex; align-items: center; gap: .55rem; padding: .4rem .25rem; border-radius: .3rem; text-decoration: none; }
+.other-examples a:hover { background: #eaf0f3; text-decoration: underline; }
+.other-examples svg { flex: none; }
+.project-detail { display: grid; justify-items: start; gap: 1rem; max-width: 48rem; }
+.example-section { min-width: 0; }
+.project-detail .example-section { display: grid; gap: 1rem; width: 100%; }
+.project-detail .screenshot-placeholder { width: 100%; border: 1px solid #d2dae0; border-radius: .65rem; }
+.project-detail .screenshot-frame { max-width: 36rem; border-radius: .65rem; }
+.project-guide { display: grid; gap: 1.75rem; width: 100%; max-width: 48rem; min-width: 0; line-height: 1.55; overflow-wrap: anywhere; }
+.project-guide h2 { font-size: clamp(1.4rem, 3vw, 1.8rem); }
+.project-guide h2 + p, .project-guide p + p { margin-top: .65rem; }
+.code-block { max-width: 100%; overflow-x: auto; padding: .85rem 1rem; border-radius: .45rem; color: #eef5fa; background: #142028; }
+.code-block:focus-visible { outline: 2px solid #54748c; outline-offset: 3px; }
+.code-block .token.keyword, .code-block .token.tag { color: #f5abd2; }
+.code-block .token.string, .code-block .token.attr-value { color: #b5e1ac; }
+.code-block .token.function, .code-block .token.class-name { color: #80d7fa; }
+.code-block .token.number, .code-block .token.attr-name { color: #ffd291; }
+.code-block .token.comment { color: #b5c5d0; }
+
 .home-cta { padding: 1.45rem 0 1.6rem; text-align: center; color-scheme: dark; color: #f8fafc; background: linear-gradient(#0a1e2eb8, #101c24b8), #0c2537 url('./assets/coast.webp') center 58% / cover; }
 .home-cta p { margin: .45rem 0 .85rem; }
+
+@media (min-width: 761px) {
+  .project-layout { grid-template-columns: minmax(0, 1fr) minmax(15rem, 27%); }
+  .project-sidebar { grid-column: 2; grid-row: 1 / span 2; }
+  .project-detail, .project-guide { grid-column: 1; }
+}
 
 @media (max-width: 850px) {
   .site-bar-inner { flex-wrap: wrap; padding-block: .7rem; gap: .7rem 1rem; }
