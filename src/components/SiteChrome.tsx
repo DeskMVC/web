@@ -1,4 +1,5 @@
 import { ExternalLink, Star } from 'lucide-react'
+import { useLayoutEffect, useRef } from 'react'
 import logo from '../assets/deskmvc-logo.png'
 import { source } from '../repository'
 import { sitePolicies } from '../pages/SitePolicies'
@@ -21,7 +22,25 @@ function SiteLinks({ section }: { section?: string }) {
 }
 
 export function SiteHeader({ section }: { section: string | undefined }) {
-  return <header className="site-bar">
+  const headerRef = useRef<HTMLElement>(null)
+
+  useLayoutEffect(() => {
+    const header = headerRef.current
+    if (!header) return
+
+    const rootStyle = document.documentElement.style
+    const updateHeight = () => rootStyle.setProperty('--site-header-height', `${header.getBoundingClientRect().height}px`)
+    updateHeight()
+    const observer = new ResizeObserver(updateHeight)
+    observer.observe(header, { box: 'border-box' })
+
+    return () => {
+      observer.disconnect()
+      rootStyle.removeProperty('--site-header-height')
+    }
+  }, [])
+
+  return <header className="site-bar site-header" ref={headerRef}>
     <div className="site-container site-bar-inner">
       <Brand />
       <nav aria-label="Main navigation"><SiteLinks section={section} /></nav>

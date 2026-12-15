@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, X } from 'lucide-react'
 import './ContributePanel.css'
 
@@ -20,9 +20,13 @@ export function openContributePanel() {
 export function ContributePanel() {
   const dialog = useRef<HTMLDialogElement>(null)
   const titleInput = useRef<HTMLInputElement>(null)
+  const feedbackTimer = useRef<number>(undefined)
   const [type, setType] = useState<ContributionType>('Feature request')
   const [title, setTitle] = useState('')
+  const [showThanks, setShowThanks] = useState(false)
   const summary = title.trim()
+
+  useEffect(() => () => window.clearTimeout(feedbackTimer.current), [])
 
   return <>
     <button className="contribute-trigger" type="button" aria-haspopup="dialog" aria-controls={contributePanelId}
@@ -37,10 +41,23 @@ export function ContributePanel() {
       </div>
       <p>DeskMVC is 100% agent-generated and human-directed. Help shape its development by submitting bugs, ideas and feature requests.</p>
       <form action={newIssueUrl} method="get" target="_blank" rel="noopener noreferrer" onSubmit={event => {
-        if (summary) return
-        event.preventDefault()
-        titleInput.current?.setCustomValidity('Enter a title before continuing.')
-        titleInput.current?.reportValidity()
+        if (!summary) {
+          event.preventDefault()
+          titleInput.current?.setCustomValidity('Enter a title before continuing.')
+          titleInput.current?.reportValidity()
+          return
+        }
+
+        const form = event.currentTarget
+        window.clearTimeout(feedbackTimer.current)
+        // Wait for the browser to collect the issue draft before clearing it.
+        feedbackTimer.current = window.setTimeout(() => {
+          form.reset()
+          setType('Feature request')
+          setTitle('')
+          setShowThanks(true)
+          feedbackTimer.current = window.setTimeout(() => setShowThanks(false), 6000)
+        }, 0)
       }}>
         <label htmlFor="contribution-type">Contribution type</label>
         <select id="contribution-type" value={type} onChange={event => setType(event.target.value as ContributionType)}>
@@ -62,6 +79,9 @@ export function ContributePanel() {
           </svg>
           Submit on GitHub
         </button>
+        <div role="status">
+          {showThanks && <p className="contribute-thanks">Thanks for contributing! Review and submit your draft in the GitHub tab.</p>}
+        </div>
         <p className="contribute-caption">GitHub opens in a new tab so you can review and submit your public issue.</p>
       </form>
     </dialog>
