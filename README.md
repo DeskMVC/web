@@ -16,7 +16,9 @@ npm run sync:docs -- /path/to/desk-mvc
 
 The script discovers package manifests under `packages/` and includes any package README. Packages without a README show their manifest entry points and a link to their source. The generated snapshot lets the site build on its own.
 
-GitHub Pages uses hash URLs for blog and docs routes, so direct visits work without server-side routing. A React deployment would publish the contents of `dist/`.
+## Deployment
+
+Set the [GitHub Pages publishing source](https://github.com/DeskMVC/web/settings/pages) to **GitHub Actions**. The [Pages workflow](.github/workflows/pages.yml) builds the React site and publishes `dist/` on pushes to `main`. GitHub Pages uses hash URLs for blog and docs routes, so direct visits work without server-side routing.
 
 ## License
 
