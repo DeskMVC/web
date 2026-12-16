@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { trackEvent } from '../analytics'
 import type { ContributionDraft } from '../firebaseChat'
 
 const contributionTypes = ['Feature request', 'Bug report', 'Idea']
@@ -46,6 +47,7 @@ export function ContributionForm({ draft, onSubmitted }: {
         details: fields.details,
         page,
       })
+      trackEvent('contribution_submitted', { contribution_type: fields.type })
       setFields(emptyFields)
       submission.current = undefined
       setFeedback({ note })
