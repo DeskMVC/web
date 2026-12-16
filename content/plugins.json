@@ -134,6 +134,20 @@
       "readme": "# PostgreSQL\n\nPostgreSQL is an open-source relational database server with support for transactions, complex SQL queries, and JSONB alongside ordinary table columns. Use this plugin to connect a DeskMVC main-process model to PostgreSQL through a connection pool.\n\n[PostgreSQL documentation](https://www.postgresql.org/docs/)\n\n## Install\n\nFrom your DeskMVC app directory, run:\n\n```sh\nnpm install @deskmvc/db-postgres\n```\n\n## Use\n\nSet `DATABASE_URL` to your database connection string in the environment that launches the app.\n\n```ts\nimport { connect } from \"@deskmvc/db-postgres\";\n\nconst connectionString = process.env.DATABASE_URL;\nif (!connectionString) throw new Error(\"Set DATABASE_URL.\");\n\nconst pool = await connect(connectionString);\ntry {\n  const { rows } = await pool.query(\"SELECT 1 AS ok\");\n  console.log(rows);\n} finally {\n  await pool.end();\n}\n```\n\nFor repeated requests, reuse the pool and close it when the app shuts down. Use driver parameters for values supplied by users.\n"
     },
     {
+      "slug": "ui-charts",
+      "name": "@deskmvc/ui-charts",
+      "version": "0.14.0",
+      "path": "packages/plugins/ui-charts",
+      "title": "React Charts",
+      "description": "Responsive Chart.js components for DeskMVC React renderers.",
+      "category": "Other",
+      "install": "npm install @deskmvc/ui-charts",
+      "setup": "Set a chart height and place the component inside your DeskMVC theme. Provide a short accessible label and an optional description, such as a data summary or a table.",
+      "usage": "import { createElement } from \"react\";\nimport { BarChart, type ChartData } from \"@deskmvc/ui-charts\";\n\nconst revenue: ChartData<\"bar\"> = {\n  labels: [\"January\", \"February\", \"March\"],\n  datasets: [{ label: \"Revenue\", data: [18, 24, 30] }],\n};\n\nexport function RevenueChart() {\n  return createElement(BarChart, {\n    data: revenue,\n    label: \"Revenue by month\",\n    description: \"Monthly revenue increased from 18 in January to 30 in March.\",\n    height: 240,\n    options: { scales: { y: { beginAtZero: true } } },\n  });\n}",
+      "readme": "# React Charts\n\nUse `@deskmvc/ui-charts` in a DeskMVC React renderer to display line, bar, pie, and doughnut charts backed by Chart.js.\n\n```sh\nnpm install @deskmvc/ui-charts\n```\n\n## Basic usage\n\nSet a chart height and place the component inside your DeskMVC theme. Provide a short accessible label and an optional description, such as a data summary or a table.\n\n```ts\nimport { createElement } from \"react\";\nimport { BarChart, type ChartData } from \"@deskmvc/ui-charts\";\n\nconst revenue: ChartData<\"bar\"> = {\n  labels: [\"January\", \"February\", \"March\"],\n  datasets: [{ label: \"Revenue\", data: [18, 24, 30] }],\n};\n\nexport function RevenueChart() {\n  return createElement(BarChart, {\n    data: revenue,\n    label: \"Revenue by month\",\n    description: \"Monthly revenue increased from 18 in January to 30 in March.\",\n    height: 240,\n    options: { scales: { y: { beginAtZero: true } } },\n  });\n}\n```\n\n`LineChart`, `BarChart`, `PieChart`, and `DoughnutChart` accept Chart.js data and options typed for their respective chart types. Keep data fetching and transformations in your app. Pass updated data and options as React props.\n\nBy default the chart fills a dedicated container and uses the DeskMVC `--ui-text` and `--ui-border` tokens for canvas text and borders. Use the Chart.js `options` and dataset colors to customize the rendering. The plugin registers the controllers, elements, scales, legend, tooltip, and default colors for the four supported types. You don't need to import `chart.js/auto`; if you need an additional Chart.js feature, register it selectively using the plugin’s `ChartJS` export.\n",
+      "revision": "6edf10f28913cc98a6fe11dfcee5091733552abc"
+    },
+    {
       "slug": "db-redis",
       "name": "@deskmvc/db-redis",
       "version": "0.14.0",

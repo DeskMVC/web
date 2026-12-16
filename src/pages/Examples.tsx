@@ -1,5 +1,5 @@
 import {
-  ArrowRight, Database, ExternalLink, FileText, Image, LayoutDashboard, MessageCircle,
+  ArrowRight, ChartColumn, Database, ExternalLink, FileText, Image, LayoutDashboard, MessageCircle,
   PanelsTopLeft, PenLine, Terminal,
 } from 'lucide-react'
 import { CodeBlock } from '../components/CodeBlock'
@@ -17,6 +17,7 @@ import todoScreenshot from '../assets/todo-database.webp'
 import layoutsScreenshot from '../assets/layouts.webp'
 import workbenchScreenshot from '../assets/ui-workbench.webp'
 import blogScreenshot from '../assets/blog-example.webp'
+import chartGalleryScreenshot from '../assets/chart-gallery.webp'
 
 const coreSource = 'https://github.com/DeskMVC/core'
 const examplesSource = `${coreSource}/tree/main/examples`
@@ -27,6 +28,7 @@ export const examples = [
   [Database, 'Todo Database', 'todo-db-sqlite', 'Todo Database is a desktop task list that stores tasks in a local SQLite database. Add, complete, or delete tasks and see how DeskMVC connects React views and controller actions to persistent data through its SQLite plugin.'],
   [PenLine, 'Blog', 'blog', 'Blog is a simple desktop application for writing and managing Markdown posts. It demonstrates how multiple controllers share a common model and store application data in a local workspace.'],
   [PanelsTopLeft, 'UI Workbench', 'ui-workbench', 'UI Workbench demonstrates the DeskMVC UI library through interactive component examples and complete application layouts. Explore the available components, test their behavior, and see how they can be composed to build desktop applications.'],
+  [ChartColumn, 'Chart Gallery', 'chart-gallery', 'Chart Gallery is a desktop dashboard with line, bar, doughnut, and pie charts. Use the sidebar to open each chart and change the weekly range to see React update the data.'],
   [LayoutDashboard, 'Layouts', 'layouts', 'Layouts demonstrates how to build desktop applications with multiple interfaces and shared layouts. This example uses a simple administration app with a common layout for the Dashboard, Members and Activity sections and a separate layout for Settings. You can define reusable layouts in React and assign them to different areas of your application.'],
 ] as const
 
@@ -79,6 +81,12 @@ const screenshots: Partial<Record<Example[2], Screenshot>> = {
     height: 1564,
     alt: 'The UI Workbench showing Button selected, with its live preview and controls for label, size, and variant.',
     objectPosition: 'center 40%',
+  },
+  'chart-gallery': {
+    src: chartGalleryScreenshot,
+    width: 2000,
+    height: 1474,
+    alt: 'The Chart Gallery dashboard with four support ticket charts and a sidebar for individual charts.',
   },
   blog: {
     src: blogScreenshot,
@@ -196,5 +204,10 @@ export function ExampleProject({ example: [, title, slug, description] }: { exam
     {slug === 'layouts' && <LayoutsGuide />}
     {slug === 'ui-workbench' && <UIWorkbenchGuide />}
     {slug === 'blog' && <BlogExampleGuide />}
+    {slug === 'chart-gallery' && <ExampleSection title="Run Chart Gallery"
+      snippet={{ code: 'pnpm --filter @deskmvc/chart-gallery dev', language: 'bash' }}>
+      <p>From the Core checkout, run this command after installing workspace dependencies.</p>
+      <p>The example uses the <a href="/plugins/ui-charts">React Charts plugin</a> to turn sample data from a controller into responsive canvas charts.</p>
+    </ExampleSection>}
   </ProjectLayout>
 }
