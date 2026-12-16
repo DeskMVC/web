@@ -24,6 +24,7 @@ export async function publishSiteIndexes(directory) {
   const pages = []
   for (const file of files) {
     const $ = load(await readFile(join(root, file), 'utf8'))
+    if ($('meta[http-equiv="refresh"]').length) continue
     const canonical = $('link[rel="canonical"]').attr('href')
     if (!canonical) continue
     const path = file === 'index.html' ? '/' : '/' + file.slice(0, -5).split(sep).join('/')
@@ -47,7 +48,8 @@ export async function publishSiteIndexes(directory) {
   const llms = ['# DeskMVC', '', `> ${home.description}`]
   const sections = [
     ['Start here', path => ['/', '/docs', '/contribute'].includes(path)],
-    ['Documentation', path => path.startsWith('/docs/')],
+    ['Documentation', path => path.startsWith('/docs/') && !path.startsWith('/docs/components/')],
+    ['React component reference', path => path.startsWith('/docs/components/')],
     ['Plugins', path => path.startsWith('/plugins')],
     ['Examples', path => path.startsWith('/examples')],
     ['Blog', path => path.startsWith('/blog')],

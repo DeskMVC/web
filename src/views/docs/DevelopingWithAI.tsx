@@ -1,9 +1,7 @@
 export function DevelopingWithAI() {
   return <>
     <p>
-      DeskMVC is designed to work with modern AI coding agents. Its simple architecture,
-      predictable conventions and comprehensive UI library provide a consistent foundation for
-      generating and maintaining desktop applications.
+      Build an Electron application with an AI coding agent by giving it a working React and TypeScript starter, the relevant package APIs, and a testable feature to implement.
     </p>
 
     <h2>A framework for generation</h2>
@@ -50,20 +48,13 @@ export function DevelopingWithAI() {
       likelihood of visual regressions when making changes to an application.
     </p>
 
-    <h2>Working with your coding agent</h2>
-    <p>
-      Start by describing what you want your application to do. Work with your agent to establish
-      the application structure, then develop individual features and interfaces.
-    </p>
-    <p>
-      DeskMVC makes it practical to develop applications incrementally. You can experiment with
-      different interfaces, introduce new functionality and refine existing features without
-      continually revisiting the underlying architecture.
-    </p>
-    <p>
-      You don't need to be an expert in Electron to build a desktop application. With DeskMVC
-      and a capable coding agent, you can spend considerably more time thinking about what to
-      build and less time figuring out how to build it.
-    </p>
+    <h2>Give the agent one workflow to build</h2>
+    <ol>
+      <li>Start with the <a href="/docs/quickstart">Electron starter</a> or a relevant <a href="/examples">example app</a>.</li>
+      <li>Point the agent at the <a href="/docs/component-registry">UI component registry</a> and the <a href="/docs/electron-ipc">Electron process boundary</a> before asking it to add dependencies.</li>
+      <li>Describe where the feature stores data and how to check it. For example, ask it to add a search field to <a href="/examples/notes-workspace">Notes Workspace</a>, keep file reads in the main-process model, and show an empty state when no notes match.</li>
+      <li>Run the app, check the actual renderer interaction, and confirm persisted data still opens after a restart.</li>
+    </ol>
+    <p>For an application that uses an AI model at runtime, see <a href="/docs/electron-ai-apps">building desktop AI applications with Electron</a>.</p>
   </>
 }

@@ -56,3 +56,9 @@ await writeFile(
   JSON.stringify(packages, null, 2) + '\n',
 )
 console.log(`Synced ${packages.length} DeskMVC packages`)
+
+const registry = await readOptional(resolve(root, 'packages/ui/registry.json'))
+if (registry) {
+  await writeFile(new URL('../content/ui-registry.json', import.meta.url), registry)
+  console.log('Synced the DeskMVC UI component registry')
+}

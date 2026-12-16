@@ -137,8 +137,8 @@ export function Home() {
     <section className="home-hero">
       <div className="site-container hero-inner">
         <div className="hero-copy">
-          <h1>Full-stack development for the desktop.</h1>
-          <p>Build powerful desktop applications with TypeScript, React and Electron. A complete MVC framework with a native desktop UI library, extensible plugins and first-class support for AI-assisted development.</p>
+          <h1>Build full-stack desktop apps with Electron</h1>
+          <p>DeskMVC is an open-source Electron framework with TypeScript controllers, React views, and a desktop UI library. Start from a working example and add local storage, cloud APIs, or AI features as your app grows.</p>
           <div className="hero-actions">
             <a className="home-button" href="/docs/quickstart">Get Started <ArrowRight size={19} aria-hidden="true" /></a>
             <a className="home-button outline-button" href={source}>View on GitHub <ExternalLink size={17} aria-hidden="true" /></a>
@@ -162,8 +162,8 @@ export function Home() {
 
       <section id="architecture" className="landing-section landing-architecture" aria-labelledby="architecture-title" tabIndex={-1}>
         <div className="landing-heading">
-          <h2 id="architecture-title">From controller to application.</h2>
-          <p>The controller sends a message with <code>res.send()</code>. DeskMVC resolves the view and delivers that message as a React prop inside Electron.</p>
+          <h2 id="architecture-title">Electron application architecture</h2>
+          <p>A TypeScript controller sends data with <code>res.send()</code>. DeskMVC delivers it over <a href="/docs/electron-ipc">Electron IPC</a> as props to the React view.</p>
         </div>
         <div className="controller-flow">
           <figure>

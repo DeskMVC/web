@@ -7,6 +7,7 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'never',
   build: { format: 'file' },
+  redirects: { '/plugins/db-dynamodb': '/docs/dynamodb-with-electron' },
   integrations: [
     react(),
     {

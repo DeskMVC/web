@@ -47,7 +47,7 @@ export function UIWorkbenchGuide() {
     <ExampleSection title="The component registry" snippet={{ code: registryExample, language: 'typescript' }}>
       <p>
         DeskMVC's UI library includes a{' '}
-        <a href={`${workbenchFiles}/app/controllers/index/index.tsx`}>component registry</a> that
+        <a href={`${workbenchFiles}/app/controllers/index/index.tsx`}>component registry</a> (also available as the <a href="/docs/components">React component reference</a>) that
         provides component names, property definitions, default values and example code.
       </p>
       <p>

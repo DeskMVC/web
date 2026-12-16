@@ -20,7 +20,7 @@ export function CoreConcepts() {
     </p>
     <p>
       Models and controllers run in Electron's main process, while React views run in the renderer.
-      DeskMVC handles communication between the two processes over Electron IPC.
+      DeskMVC handles <a href="/docs/electron-ipc">communication between the two processes over Electron IPC</a>.
     </p>
     <h2>Models, views and controllers</h2>
     <ul>

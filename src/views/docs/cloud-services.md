@@ -4,9 +4,11 @@ DeskMVC models run in Electron's main process, giving them access to the Node.js
 
 There is no requirement to develop a separate backend application to communicate with these services when direct access is appropriate.
 
+Start with a setup guide for [Firebase Authentication and Firestore](/plugins/firebase-web), [Firebase Admin](/plugins/firebase-admin), [DynamoDB via the AWS SDK](/docs/dynamodb-with-electron), [OpenAI](/plugins/openai), or the [GitHub REST API](/plugins/github). Review [credential handling in Electron](/docs/electron-credentials) before adding a privileged client.
+
 ## Connecting to cloud services
 
-Cloud service integrations belong in models, just like database connections and filesystem operations.
+Keep privileged clients in main-process models or on a backend. Client SDKs that authenticate as the end user, such as Firebase Web, can run in the renderer under the service’s authorization rules.
 
 Applications can use standard HTTP requests, official service SDKs or third-party Node.js packages to communicate with external services.
 

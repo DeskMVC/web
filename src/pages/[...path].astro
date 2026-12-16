@@ -6,9 +6,11 @@ import SiteLayout from '../layouts/SiteLayout.astro'
 import { Blog, posts } from '../views/Blog'
 import { ContributionPage } from '../views/ContributionPage'
 import { Docs, docTopics, packages, packageUrl } from '../views/Docs'
-import { ExampleProject, Examples, examples } from '../views/Examples'
+import { ExampleProject, Examples, examples, exampleSearchTitles } from '../views/Examples'
 import { Home } from '../views/Home'
 import { Plugins, plugins } from '../views/Plugins'
+import { PluginDetail } from '../views/PluginDetail'
+import { integrationGuides } from '../views/pluginGuides'
 import { SitePolicy, sitePolicies } from '../views/SitePolicies'
 
 export function getStaticPaths() {
@@ -42,15 +44,16 @@ const topic = isDocs ? docTopics.find(item => item.slug === (slug ?? 'introducti
 const entry = isDocs ? packages.find(item => packageUrl(item) === path) : undefined
 const example = section === 'examples' ? examples.find(([, , id]) => id === slug) : undefined
 const plugin = section === 'plugins' ? plugins.find(item => item.slug === slug) : undefined
+const integration = plugin && integrationGuides[plugin.slug]
 const post = section === 'blog' ? posts.find(item => item.slug === slug) : undefined
 const policy = sitePolicies.find(item => item.path === path)
 
 const indexMetadata: Record<string, [string, string]> = {
-  '/': ['MVC for Electron', 'Build desktop applications with DeskMVC, an open-source MVC framework for Electron, TypeScript, and React.'],
+  '/': ['Electron framework for React and TypeScript', 'Build full-stack desktop apps with DeskMVC, an open-source Electron framework with React views, TypeScript controllers, and plugins for desktop data and cloud services.'],
   '/architecture': ['Architecture', 'See how DeskMVC connects routes, controllers, models, views, and the Electron application shell.'],
   '/docs/packages': ['Package docs', 'Browse the DeskMVC package reference, including versions, exports, commands, and READMEs.'],
-  '/examples': ['Example Applications', 'Explore DeskMVC example applications and learn how their models, controllers, and React views fit together.'],
-  '/plugins': ['Plugins', 'Browse DeskMVC plugins for local and remote databases, cloud services, application interfaces, and more.'],
+  '/examples': ['Electron and React example applications', 'Run Electron examples for SQLite task lists, Markdown editors, OpenAI chat, desktop dashboards, and React layouts.'],
+  '/plugins': ['Electron plugins and integrations', 'Find TypeScript examples for connecting Electron apps to databases, cloud APIs, React charts, and the local filesystem.'],
   '/blog': ['Blog', 'Read the latest DeskMVC announcements and articles on Electron development and building with AI.'],
   '/blog/archives': ['Blog archives', 'Browse the complete archive of DeskMVC articles and announcements.'],
   '/contribute': ['Contribute', 'Suggest features, report bugs, and vote on community contributions to DeskMVC.'],
@@ -88,11 +91,11 @@ if (isDocs) {
   docsHtml = $.html()
 }
 
-const title = post?.title ?? topic?.title ?? entry?.name ?? example?.[1] ?? plugin?.title ??
+const title = post?.title ?? topic?.searchTitle ?? topic?.title ?? entry?.name ?? (example && (exampleSearchTitles[example[2]] ?? example[1])) ?? integration?.title ?? plugin?.title ??
   policy?.title ?? indexMetadata[path]?.[0]
 const postIntro = post && load(renderToStaticMarkup(createElement('span', null, post.intro)), {}, false)
   .text().replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*`]/g, '')
-const summary = (postIntro || entry?.description || example?.[3] || plugin?.description ||
+const summary = (postIntro || entry?.description || example?.[3] || integration?.description || plugin?.description ||
   indexMetadata[path]?.[1] || (topic ? docsIntro : '') || `Explore ${title} in the DeskMVC documentation.`)
   .replace(/\s+/g, ' ').trim()
 const description = summary.length > 170 ? summary.slice(0, 167).replace(/\s+\S*$/, '') + '…' : summary
@@ -104,7 +107,7 @@ const canonicalPath = path === '/architecture' ? '/' : path === '/docs/introduct
   {path === '/examples' && <Examples />}
   {example && <ExampleProject {example} />}
   {path === '/plugins' && <Plugins client:load />}
-  {plugin && <Plugins {plugin} />}
+  {plugin && <PluginDetail {plugin} />}
   {section === 'blog' && <Blog {post} archive={isArchive} />}
   {path === '/contribute' && <ContributionPage client:load />}
   {policy && <SitePolicy {policy} />}

@@ -14,7 +14,7 @@ The site reads the checked-in package snapshot in `content/packages.json`. To re
 npm run sync:docs -- /path/to/desk-mvc
 ```
 
-The script discovers package manifests under `packages/` and includes any package README. Packages without a README show their manifest entry points and a link to their source. The generated snapshot lets the site build on its own.
+The script discovers package manifests under `packages/` and includes any package README. Packages without a README show their manifest entry points and a link to their source. The sync also copies the UI component registry used by the component reference pages. The checked-in snapshots let the site build on its own.
 
 Run `npm run sync:plugins` to refresh the Plugins catalog from DeskMVC Core on GitHub. The generated snapshot records the upstream commit and supplies the index, usage examples, and READMEs.
 
