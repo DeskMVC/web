@@ -10,7 +10,6 @@ export const plugins = catalog.plugins
 type Plugin = (typeof plugins)[number]
 
 const categories = [...new Set(plugins.map(plugin => plugin.category))].sort()
-const source = `https://github.com/DeskMVC/core/tree/${catalog.revision}`
 const exampleLinks: Record<string, { href: string; label: string }> = {
   'db-sqlite': { href: '/examples/todo-db-sqlite', label: 'Todo Database example' },
   workspace: { href: '/examples/notes-workspace', label: 'Notes Workspace example' },
@@ -18,13 +17,15 @@ const exampleLinks: Record<string, { href: string; label: string }> = {
 
 function PluginDetail({ plugin }: { plugin: Plugin }) {
   const example = exampleLinks[plugin.slug]
+  const revision = plugin.revision ?? catalog.revision
+  const source = `https://github.com/DeskMVC/core/tree/${revision}`
 
   function readmeUrl(url: string, key: string) {
     const safeUrl = defaultUrlTransform(url)
     if (!safeUrl || /^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(safeUrl)) return safeUrl
     const repository = key === 'src'
-      ? `https://raw.githubusercontent.com/DeskMVC/core/${catalog.revision}`
-      : `https://github.com/DeskMVC/core/blob/${catalog.revision}`
+      ? `https://raw.githubusercontent.com/DeskMVC/core/${revision}`
+      : `https://github.com/DeskMVC/core/blob/${revision}`
     return new URL(safeUrl, `${repository}/${plugin.path}/README.md`).href
   }
 
