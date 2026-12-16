@@ -1,4 +1,4 @@
-import settingsScreenshot from '../assets/layouts-settings.webp'
+import settingsScreenshot from '../assets/layouts-settings.webp?url'
 import { ExampleSection } from '../components/ExampleSection'
 
 const layoutFiles = 'https://github.com/DeskMVC/core/blob/main/examples/layouts'

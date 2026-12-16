@@ -4,16 +4,16 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "npm run typecheck && vite build && npm run build:chat-context",
+    "dev": "astro dev",
+    "build": "npm run typecheck && astro build",
     "deploy:web": "npm run build && firebase deploy --only hosting",
     "deploy:functions": "firebase deploy --only functions",
     "deploy:firebase": "firebase deploy --only firestore:rules,firestore:indexes,storage",
-    "typecheck": "tsc --noEmit",
-    "preview": "vite preview",
+    "typecheck": "astro check",
+    "preview": "astro preview",
     "sync:docs": "node scripts/sync-docs.mjs",
     "sync:plugins": "node scripts/sync-plugins.mjs",
-    "build:chat-context": "node scripts/build-chat-context.ts"
+    "build:chat-context": "node scripts/build-chat-context.mjs"
   },
   "dependencies": {
     "firebase": "^13.5.1",
@@ -25,11 +25,13 @@
     "remark-gfm": "^4.0.1"
   },
   "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@astrojs/react": "7.1.10",
     "@types/prismjs": "^1.26.6",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.1",
-    "typescript": "^7.0.2",
-    "vite": "^8.4.2"
+    "astro": "7.5.2",
+    "cheerio": "1.2.0",
+    "typescript": "^6.0.0"
   }
 }

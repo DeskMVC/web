@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ComponentType } from 'react'
+import type { ComponentType } from 'react'
 import Markdown, { defaultUrlTransform } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import packageSnapshot from '../../content/packages.json'
@@ -153,43 +153,9 @@ function EntryList({ title, entries }: { title: string; entries: Record<string, 
   </section>
 }
 
-type Heading = { id: string; title: string; level: number }
-
-export function Docs({ entry, topic, route, activeHeading }: {
-  entry?: PackageEntry
-  topic?: DocTopic
-  route: string
-  activeHeading?: string
-}) {
+export function Docs({ entry, topic }: { entry?: PackageEntry; topic?: DocTopic }) {
   const TopicPage = topic?.Page
-  const content = useRef<HTMLDivElement>(null)
-  const [headings, setHeadings] = useState<Heading[]>([])
-  const activeSection = docSections.find(section => section.topics.some(item => item === topic))?.id
-
-  useLayoutEffect(() => {
-    // Read the rendered headings so JSX pages and Markdown share the same outline.
-    const ids = new Set(Array.from(document.querySelectorAll('[id]'), element => element.id))
-    const elements = content.current?.querySelectorAll<HTMLHeadingElement>('h2, h3, h4, h5, h6')
-    setHeadings(Array.from(elements ?? [], element => {
-      const title = element.textContent?.trim() ?? ''
-      if (!element.id) {
-        const base = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'section'
-        let id = base
-        for (let suffix = 2; ids.has(id); suffix++) id = `${base}-${suffix}`
-        element.id = id
-        ids.add(id)
-      }
-      element.tabIndex = -1
-      return { id: element.id, title, level: Number(element.tagName[1]) }
-    }).filter(heading => heading.title))
-  }, [route])
-
-  useLayoutEffect(() => {
-    if (!activeHeading || !headings.some(heading => heading.id === activeHeading)) return
-    const target = document.getElementById(activeHeading)
-    target?.focus({ preventScroll: true })
-    target?.scrollIntoView()
-  }, [headings, activeHeading])
+  const activeSection = docSections.find(section => topic && section.topics.includes(topic))?.id
 
   return <div className="home">
     <article className="site-container examples-page docs-layout" aria-labelledby="docs-title">
@@ -202,7 +168,7 @@ export function Docs({ entry, topic, route, activeHeading }: {
                 <summary>{section.title}</summary>
                 <ul className="project-sidebar-links">
                   {section.topics.map(item => <li key={item.slug}>
-                    <a href={`/docs/${item.slug}`} aria-current={item === topic ? 'page' : undefined}>{item.title}</a>
+                    <a href={item.slug === 'introduction' ? '/docs' : `/docs/${item.slug}`} aria-current={item === topic ? 'page' : undefined}>{item.title}</a>
                   </li>)}
                 </ul>
               </details>
@@ -221,22 +187,7 @@ export function Docs({ entry, topic, route, activeHeading }: {
           </li>
         </ul>
       </nav>
-      {headings.length > 0 && <nav className="docs-outline" aria-labelledby="docs-outline-title">
-        <h2 id="docs-outline-title">On this page</h2>
-        <ul className="project-sidebar-links">
-          {headings.map(({ id, title, level }) => <li key={id} style={{ paddingInlineStart: `${(level - 2) * .65}rem` }}>
-            <a href={`#${id}`} aria-current={activeHeading === id ? 'location' : undefined}
-              onClick={() => {
-                if (activeHeading !== id) return
-                const target = document.getElementById(id)
-                target?.focus({ preventScroll: true })
-                target?.scrollIntoView()
-              }}
-            >{title}</a>
-          </li>)}
-        </ul>
-      </nav>}
-      <div key={route} ref={content} className="article-content docs-content">
+      <div className="article-content docs-content">
         {topic ? <div className="prose">
           <h1 id="docs-title">{topic.title}</h1>
           {TopicPage ? <TopicPage /> : <p>This page is coming soon.</p>}

@@ -1,0 +1,111 @@
+---
+import { load } from 'cheerio'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import SiteLayout from '../layouts/SiteLayout.astro'
+import { Blog, posts } from '../views/Blog'
+import { ContributionPage } from '../views/ContributionPage'
+import { Docs, docTopics, packages, packageUrl } from '../views/Docs'
+import { ExampleProject, Examples, examples } from '../views/Examples'
+import { Home } from '../views/Home'
+import { Plugins, plugins } from '../views/Plugins'
+import { SitePolicy, sitePolicies } from '../views/SitePolicies'
+
+export function getStaticPaths() {
+  const routes = [
+    '/',
+    '/architecture',
+    '/docs',
+    '/docs/packages',
+    ...docTopics.map(topic => `/docs/${topic.slug}`),
+    ...packages.map(packageUrl),
+    '/examples',
+    ...examples.map(([, , slug]) => `/examples/${slug}`),
+    '/plugins',
+    ...plugins.map(plugin => `/plugins/${plugin.slug}`),
+    '/blog',
+    '/blog/archives',
+    ...posts.map(post => `/blog/${post.slug}`),
+    '/contribute',
+    ...sitePolicies.map(policy => policy.path),
+  ]
+  if (new Set(routes).size !== routes.length) throw new Error('Duplicate DeskMVC route')
+  return routes.map(path => ({ params: { path: path.slice(1) || undefined } }))
+}
+
+const path = '/' + (Astro.params.path ?? '')
+const [, section, slug] = path.split('/')
+const isHome = path === '/' || path === '/architecture'
+const isDocs = section === 'docs'
+const isArchive = path === '/blog/archives'
+const topic = isDocs ? docTopics.find(item => item.slug === (slug ?? 'introduction')) : undefined
+const entry = isDocs ? packages.find(item => packageUrl(item) === path) : undefined
+const example = section === 'examples' ? examples.find(([, , id]) => id === slug) : undefined
+const plugin = section === 'plugins' ? plugins.find(item => item.slug === slug) : undefined
+const post = section === 'blog' ? posts.find(item => item.slug === slug) : undefined
+const policy = sitePolicies.find(item => item.path === path)
+
+const indexMetadata: Record<string, [string, string]> = {
+  '/': ['MVC for Electron', 'Build desktop applications with DeskMVC, an open-source MVC framework for Electron, TypeScript, and React.'],
+  '/architecture': ['Architecture', 'See how DeskMVC connects routes, controllers, models, views, and the Electron application shell.'],
+  '/docs/packages': ['Package docs', 'Browse the DeskMVC package reference, including versions, exports, commands, and READMEs.'],
+  '/examples': ['Example Applications', 'Explore DeskMVC example applications and learn how their models, controllers, and React views fit together.'],
+  '/plugins': ['Plugins', 'Browse DeskMVC plugins for local and remote databases, cloud services, application interfaces, and more.'],
+  '/blog': ['Blog', 'Read the latest DeskMVC announcements and articles on Electron development and building with AI.'],
+  '/blog/archives': ['Blog archives', 'Browse the complete archive of DeskMVC articles and announcements.'],
+  '/contribute': ['Contribute', 'Suggest features, report bugs, and vote on community contributions to DeskMVC.'],
+  '/privacy': ['Privacy', 'Learn how the DeskMVC website handles information from visitors and contributors.'],
+  '/terms': ['Terms of Use', 'Read the terms that apply to the DeskMVC website and community contributions.'],
+  '/license': ['License', 'Review the license terms for the DeskMVC website and framework.'],
+}
+
+let docsHtml: string | undefined
+let docsIntro = ''
+if (isDocs) {
+  const $ = load(renderToStaticMarkup(createElement(Docs, { topic, entry })), {}, false)
+  const content = $('.docs-content')
+  docsIntro = content.find('p').first().text()
+  const ids = new Set($('[id]').map((_, element) => $(element).attr('id')).get())
+  const outline = $('<nav class="docs-outline" aria-labelledby="docs-outline-title"><h2 id="docs-outline-title">On this page</h2><ul class="project-sidebar-links"></ul></nav>')
+  const list = outline.find('ul')
+  content.find('h2, h3, h4, h5, h6').each((_, element) => {
+    const heading = $(element)
+    const title = heading.text().trim()
+    if (!title) return
+    let id = heading.attr('id')
+    if (!id) {
+      const base = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'section'
+      id = base
+      for (let suffix = 2; ids.has(id); suffix++) id = `${base}-${suffix}`
+      ids.add(id)
+    }
+    heading.attr({ id, tabindex: '-1' })
+    const indentation = (Number(element.tagName[1]) - 2) * .65
+    list.append($('<li>').attr('style', `padding-inline-start: ${indentation}rem`)
+      .append($('<a>').attr('href', `#${id}`).text(title)))
+  })
+  if (list.children().length) content.before(outline)
+  docsHtml = $.html()
+}
+
+const title = post?.title ?? topic?.title ?? entry?.name ?? example?.[1] ?? plugin?.title ??
+  policy?.title ?? indexMetadata[path]?.[0]
+const postIntro = post && load(renderToStaticMarkup(createElement('span', null, post.intro)), {}, false)
+  .text().replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*`]/g, '')
+const summary = (postIntro || entry?.description || example?.[3] || plugin?.description ||
+  indexMetadata[path]?.[1] || (topic ? docsIntro : '') || `Explore ${title} in the DeskMVC documentation.`)
+  .replace(/\s+/g, ' ').trim()
+const description = summary.length > 170 ? summary.slice(0, 167).replace(/\s+\S*$/, '') + '…' : summary
+const canonicalPath = path === '/architecture' ? '/' : path === '/docs/introduction' ? '/docs' : path
+---
+<SiteLayout {path} {title} {description} {canonicalPath} article={post ? { date: post.date } : undefined}>
+  {isHome && <Home client:load />}
+  {isDocs && <Fragment set:html={docsHtml} />}
+  {path === '/examples' && <Examples />}
+  {example && <ExampleProject {example} />}
+  {path === '/plugins' && <Plugins client:load />}
+  {plugin && <Plugins {plugin} />}
+  {section === 'blog' && <Blog {post} archive={isArchive} />}
+  {path === '/contribute' && <ContributionPage client:load />}
+  {policy && <SitePolicy {policy} />}
+</SiteLayout>

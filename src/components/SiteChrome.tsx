@@ -1,9 +1,9 @@
 import { ExternalLink, GitPullRequest, MessageCircle, Star } from 'lucide-react'
 import { useLayoutEffect, useRef, type Ref } from 'react'
-import logo from '../assets/deskmvc-logo.png'
+import logo from '../assets/deskmvc-logo.png?url'
 import { source } from '../repository'
-import { sitePolicies } from '../pages/SitePolicies'
-import type { ChatUser } from '../firebaseChat'
+import { sitePolicies } from '../views/SitePolicies'
+import type { ChatUser } from '../firebaseAccount'
 import { AccountPopover } from './AccountPopover'
 import { GitHubIcon } from './GitHubIcon'
 
@@ -29,10 +29,10 @@ export function SiteHeader({ section, user, chatOpen, toggleChat, chatToggleRef 
   toggleChat: () => void
   chatToggleRef: Ref<HTMLButtonElement>
 }) {
-  const headerRef = useRef<HTMLElement>(null)
+  const headerRef = useRef<HTMLDivElement>(null)
 
   useLayoutEffect(() => {
-    const header = headerRef.current
+    const header = headerRef.current?.closest('header')
     if (!header) return
 
     const rootStyle = document.documentElement.style
@@ -47,35 +47,33 @@ export function SiteHeader({ section, user, chatOpen, toggleChat, chatToggleRef 
     }
   }, [])
 
-  return <header className="site-bar site-header" ref={headerRef}>
-    <div className="site-container site-bar-inner">
-      <Brand />
-      <nav aria-label="Main navigation">
-        <SiteLinks section={section} />
-      </nav>
-      <div className="site-header-actions">
-        <a className="site-utility site-utility-labeled" href={source} aria-label="View DeskMVC on GitHub" title="View on GitHub">
-          <GitHubIcon size={22} />
-          <span>GitHub</span>
-        </a>
-        <a className="site-utility site-utility-labeled" href={source} aria-label="Star DeskMVC on GitHub" title="Star on GitHub">
-          <Star size={22} aria-hidden="true" />
-          <span>Star</span>
-        </a>
-        <a className="site-utility site-utility-labeled" href="/contribute"
-          aria-label="Contribute" title="Contribute" aria-current={section === 'contribute' ? 'page' : undefined}>
-          <GitPullRequest size={22} aria-hidden="true" />
-          <span>Contribute</span>
-        </a>
-        <AccountPopover user={user} />
-        <button className="site-utility site-chat-toggle" type="button" ref={chatToggleRef}
-          aria-label={chatOpen ? 'Close chat' : 'Open chat'} title={chatOpen ? 'Close chat' : 'Open chat'}
-          aria-expanded={chatOpen} aria-controls="chat-panel" onClick={toggleChat}>
-          <MessageCircle size={22} aria-hidden="true" />
-        </button>
-      </div>
+  return <div className="site-container site-bar-inner" ref={headerRef}>
+    <Brand />
+    <nav aria-label="Main navigation">
+      <SiteLinks section={section} />
+    </nav>
+    <div className="site-header-actions">
+      <a className="site-utility site-utility-labeled" href={source} aria-label="View DeskMVC on GitHub" title="View on GitHub">
+        <GitHubIcon size={22} />
+        <span>GitHub</span>
+      </a>
+      <a className="site-utility site-utility-labeled" href={source} aria-label="Star DeskMVC on GitHub" title="Star on GitHub">
+        <Star size={22} aria-hidden="true" />
+        <span>Star</span>
+      </a>
+      <a className="site-utility site-utility-labeled" href="/contribute"
+        aria-label="Contribute" title="Contribute" aria-current={section === 'contribute' ? 'page' : undefined}>
+        <GitPullRequest size={22} aria-hidden="true" />
+        <span>Contribute</span>
+      </a>
+      <AccountPopover user={user} />
+      <button className="site-utility site-chat-toggle" type="button" ref={chatToggleRef}
+        aria-label={chatOpen ? 'Close chat' : 'Open chat'} title={chatOpen ? 'Close chat' : 'Open chat'}
+        aria-expanded={chatOpen} aria-controls="site-chat" onClick={toggleChat}>
+        <MessageCircle size={22} aria-hidden="true" />
+      </button>
     </div>
-  </header>
+  </div>
 }
 
 export function SiteFooter({ route }: { route: string }) {

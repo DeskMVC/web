@@ -1,6 +1,6 @@
 # DeskMVC website
 
-Run `npm ci` and then `npm run dev`. Open the local URL Vite prints. Use `npm run build` to generate the static site in `dist/` and `npm run preview` to check that build.
+Use Node.js 24 or newer. Run `npm ci` and then `npm run dev`. Open the local URL Astro prints. Use `npm run build` to generate the static site in `dist/` and `npm run preview` to check that build.
 
 ## Blog
 
@@ -20,7 +20,9 @@ Run `npm run sync:plugins` to refresh the Plugins catalog from DeskMVC Core on G
 
 ## Deployment
 
-The [Firebase Hosting workflow](.github/workflows/firebase-hosting-merge.yml) builds the React site and deploys `dist/` on pushes to `main`. Firebase Hosting rewrites direct requests to app routes such as `/docs/quickstart` to `index.html`.
+The [Firebase Hosting workflow](.github/workflows/deploy-firebase-hosting.yml) builds the Astro site and deploys `dist/` on pushes to `main`. Firebase Hosting serves generated HTML at each page URL and uses the generated 404 page for unknown paths.
+
+The build publishes `sitemap.xml`, `robots.txt`, `llms.txt`, and the chat assistant’s JSON reference files. The sitemap and agent index use canonical URLs on `https://deskmvc.com`, configured in `astro.config.mjs`.
 
 ## License
 

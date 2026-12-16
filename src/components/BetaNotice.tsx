@@ -1,16 +1,18 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
 
 const storageKey = 'deskmvc-beta-notice-dismissed'
 
 export function BetaNotice() {
-  const [dismissed, setDismissed] = useState(() => {
+  const [dismissed, setDismissed] = useState(false)
+
+  useEffect(() => {
     try {
-      return localStorage.getItem(storageKey) === 'true'
+      setDismissed(localStorage.getItem(storageKey) === 'true')
     } catch {
-      return false
+      // The notice stays visible when browser storage is unavailable.
     }
-  })
+  }, [])
 
   if (dismissed) return null
 

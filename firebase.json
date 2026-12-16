@@ -35,10 +35,18 @@
       "**/.*",
       "**/node_modules/**"
     ],
-    "rewrites": [
+    "cleanUrls": true,
+    "trailingSlash": false,
+    "redirects": [
       {
-        "source": "**",
-        "destination": "/index.html"
+        "source": "/docs/overview",
+        "destination": "/docs/quickstart",
+        "type": 301
+      },
+      {
+        "source": "/LICENSE",
+        "destination": "/license.txt",
+        "type": 301
       }
     ]
   },
