@@ -166,15 +166,15 @@ Cloud services use several different authentication mechanisms.
 | Temporary credentials | Cloud infrastructure and object storage |
 | Service accounts | Automated operations within trusted environments |
 
-For development, credentials can be supplied through environment variables.
+Read an API key from the [system keychain](/docs/using-plugins#storing-plugin-credentials) inside a controller action or its model. DeskMVC prompts for the value when it is first needed.
 
 ```ts
-const apiKey = process.env.SERVICE_API_KEY;
+import { getSecret } from "@deskmvc/mvc/secrets";
 
-if (!apiKey) {
-  throw new Error("The service API key is not configured.");
-}
+const apiKey = await getSecret("service-api-key");
 ```
+
+For GitHub, the plugin retrieves the token automatically when you make a request. Pass the owner and repository to [`connect`](/plugins/github).
 
 Authenticated HTTP requests can then be performed within the model.
 
@@ -191,8 +191,6 @@ const response = await fetch(
 ```
 
 For distributed desktop applications, users will generally need to provide their own credentials or authorize the application to access their accounts.
-
-Persistent credentials should be stored using appropriate operating system credential storage or Electron's secure storage capabilities.
 
 Credentials should never be committed to source control, included in application bundles or passed to React views.
 
@@ -543,12 +541,10 @@ npm install openai
 
 ```ts
 import OpenAI from "openai";
-
-const client = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+import { getSecret } from "@deskmvc/mvc/secrets";
 
 export async function summarizeDocument(content: string) {
+  const client = new OpenAI({ apiKey: await getSecret("openai-api-key") });
   const response = await client.responses.create({
     model: process.env.OPENAI_MODEL!,
     instructions: "Summarize the supplied document.",
@@ -589,5 +585,4 @@ DeskMVC provides the same application architecture for all of these approaches. 
 - [Azure SDK for JavaScript](https://learn.microsoft.com/en-us/javascript/api/overview/azure/) — connecting to Microsoft Azure services.
 - [OpenAI API](https://platform.openai.com/docs/) — integrating OpenAI services.
 - [OAuth for Native Applications](https://www.rfc-editor.org/rfc/rfc8252) — authentication practices for desktop and mobile applications.
-- [Electron safeStorage](https://www.electronjs.org/docs/latest/api/safe-storage) — operating system-backed encryption for locally stored credentials.
 - [Workspace plugin](https://github.com/DeskMVC/core/tree/main/packages/plugins/workspace) — managing local files and workspace boundaries.

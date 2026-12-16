@@ -131,7 +131,7 @@ function StartBanner() {
 }
 
 export function Home() {
-  const featuredPost = posts.find(post => post.slug === '2026-12-15-open-source-open-development') ?? posts[0]
+  const featuredPost = posts[0]
 
   return <div className="home landing">
     <section className="home-hero">

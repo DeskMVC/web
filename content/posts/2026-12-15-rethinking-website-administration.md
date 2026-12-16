@@ -1,3 +1,5 @@
+<!-- blog: list-last -->
+
 # Rethinking Website Administration
 
 I've spent a considerable portion of my career building content management systems. One thing that has always struck me is how much of the complexity of a website has absolutely nothing to do with what its visitors see.

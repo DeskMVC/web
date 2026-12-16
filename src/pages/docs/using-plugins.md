@@ -93,9 +93,6 @@ export default {
     "db-sqlite": {
       filePath: ":project/data/application.sqlite",
     },
-    "db-postgres": {
-      connectionString: process.env.DATABASE_URL,
-    },
   },
 };
 ```
@@ -107,6 +104,23 @@ The configuration structure is application-defined, although individual plugins 
 DeskMVC does not automatically initialize plugins based on the contents of `app.ts`. Applications retain control over when resources are initialized, how they are used and when they are released.
 
 Consult the documentation for each plugin for its supported configuration options.
+
+## Storing plugin credentials
+
+Use `getSecret` from a desktop controller action or a model it calls. The first call for a key opens a masked password prompt. Saving writes the credential to the system keychain and resumes the action. Later calls reuse the saved value. Cancel or close rejects with `SecretCancelledError`, exported from the same module.
+
+```ts
+import { connect } from "@deskmvc/db-postgres";
+import { getSecret } from "@deskmvc/mvc/secrets";
+
+export async function openDatabase() {
+  return connect(await getSecret("postgres-url"));
+}
+```
+
+Use a DeskMVC build that exports `@deskmvc/mvc/secrets`. Secrets are stored per app in macOS Keychain, Windows Credential Manager, or a Linux Secret Service keyring. Keep the returned value in main-process code.
+
+The GitHub plugin reads `github-token` automatically on the first request. See the [GitHub plugin](/plugins/github) for an example.
 
 ## Combining plugins
 
