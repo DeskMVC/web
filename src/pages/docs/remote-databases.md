@@ -57,8 +57,9 @@ The plugin provides a connection pool that can be used to execute queries and tr
 
 ```ts
 import { connect } from "@deskmvc/db-postgres";
+import { getSecret } from "@deskmvc/mvc/secrets";
 
-const pool = await connect(process.env.DATABASE_URL!);
+const pool = await connect(await getSecret("postgres-url"));
 
 try {
   const { rows } = await pool.query(`
@@ -96,8 +97,9 @@ npm install @deskmvc/db-mysql
 
 ```ts
 import { connect } from "@deskmvc/db-mysql";
+import { getSecret } from "@deskmvc/mvc/secrets";
 
-const pool = await connect(process.env.MYSQL_URL!);
+const pool = await connect(await getSecret("mysql-url"));
 
 try {
   const [rows] = await pool.query(`
@@ -133,8 +135,9 @@ npm install @deskmvc/db-mariadb
 
 ```ts
 import { connect } from "@deskmvc/db-mariadb";
+import { getSecret } from "@deskmvc/mvc/secrets";
 
-const pool = await connect(process.env.MARIADB_URL!);
+const pool = await connect(await getSecret("mariadb-url"));
 
 try {
   const rows = await pool.query(`
@@ -165,9 +168,10 @@ The SQL Server plugin provides access to connection pooling, T-SQL queries and s
 
 ```ts
 import { connect } from "@deskmvc/db-sqlserver";
+import { getSecret } from "@deskmvc/mvc/secrets";
 
 const pool = await connect(
-  process.env.SQLSERVER_CONNECTION_STRING!
+  await getSecret("sqlserver-connection-string")
 );
 
 try {
@@ -205,10 +209,11 @@ The Oracle plugin provides connection pooling and access to Oracle's SQL and PL/
 
 ```ts
 import { connect } from "@deskmvc/db-oracle";
+import { getSecret } from "@deskmvc/mvc/secrets";
 
 const pool = await connect({
   user: process.env.ORACLE_USER!,
-  password: process.env.ORACLE_PASSWORD!,
+  password: await getSecret("oracle-password"),
   connectString: process.env.ORACLE_CONNECT_STRING!,
 });
 
@@ -257,8 +262,9 @@ The MongoDB plugin provides a connected client for working with databases and co
 
 ```ts
 import { connect } from "@deskmvc/db-mongodb";
+import { getSecret } from "@deskmvc/mvc/secrets";
 
-const client = await connect(process.env.MONGODB_URI!);
+const client = await connect(await getSecret("mongodb-uri"));
 
 try {
   const documents = await client
@@ -303,8 +309,9 @@ npm install @deskmvc/db-redis
 
 ```ts
 import { connect } from "@deskmvc/db-redis";
+import { getSecret } from "@deskmvc/mvc/secrets";
 
-const client = await connect(process.env.REDIS_URL!);
+const client = await connect(await getSecret("redis-url"));
 
 try {
   await client.set("workspace:status", "ready");
@@ -337,8 +344,9 @@ npm install @deskmvc/db-valkey
 
 ```ts
 import { connect } from "@deskmvc/db-valkey";
+import { getSecret } from "@deskmvc/mvc/secrets";
 
-const client = await connect(process.env.VALKEY_URL!);
+const client = await connect(await getSecret("valkey-url"));
 
 try {
   await client.set("workspace:status", "ready");
@@ -357,60 +365,20 @@ A desktop application could provide a dedicated interface for monitoring process
 
 ## Configuring database connections
 
-Database connection settings can be organized within the `settings` section of `app.ts`, just like other application settings.
+Read connection strings and passwords from the [system keychain](/docs/using-plugins#storing-plugin-credentials) inside a controller action or a model it calls. On first use, enter the connection string or password into the masked prompt.
 
-```ts
-export default {
-  settings: {
-    "db-postgres": {
-      connectionString: process.env.DATABASE_URL,
-    },
-    "db-mysql": {
-      connectionString: process.env.MYSQL_URL,
-    },
-    "db-mongodb": {
-      uri: process.env.MONGODB_URI,
-    },
-    "db-redis": {
-      url: process.env.REDIS_URL,
-    },
-  },
-};
-```
-
-Models import the application configuration and pass the appropriate settings to each plugin.
-
-```ts
-import { connect } from "@deskmvc/db-postgres";
-import config from "../../app.ts";
-
-const url = config.settings["db-postgres"].connectionString;
-
-if (!url) {
-  throw new Error("PostgreSQL connection is not configured.");
-}
-
-const pool = await connect(url);
-```
-
-These configuration objects are application-defined. DeskMVC does not automatically initialize database connections based on the contents of `app.ts`.
-
-Applications can also retrieve connection settings from user preferences, environment variables or secure credential storage.
-
-The following environment variable names can be used to organize connection settings.
-
-| Database | Environment variables |
+| Database | Example key |
 |---|---|
-| PostgreSQL | `DATABASE_URL` |
-| MySQL | `MYSQL_URL` |
-| MariaDB | `MARIADB_URL` |
-| SQL Server | `SQLSERVER_CONNECTION_STRING` |
-| Oracle | `ORACLE_USER`, `ORACLE_PASSWORD`, `ORACLE_CONNECT_STRING` |
-| MongoDB | `MONGODB_URI` |
-| Redis | `REDIS_URL` |
-| Valkey | `VALKEY_URL` |
+| PostgreSQL | `postgres-url` |
+| MySQL | `mysql-url` |
+| MariaDB | `mariadb-url` |
+| SQL Server | `sqlserver-connection-string` |
+| Oracle password | `oracle-password` |
+| MongoDB | `mongodb-uri` |
+| Redis | `redis-url` |
+| Valkey | `valkey-url` |
 
-Credentials should never be committed to source control or passed to React views.
+Keep connection settings such as an Oracle service name in your app configuration. Keep credentials in the main process.
 
 ## Managing database connections
 
@@ -424,18 +392,12 @@ The following model establishes a PostgreSQL connection and reuses it throughout
 
 ```ts
 import { connect } from "@deskmvc/db-postgres";
-import config from "../../app.ts";
+import { getSecret } from "@deskmvc/mvc/secrets";
 
 let connection: ReturnType<typeof connect> | undefined;
 
 export function getDatabase() {
-  const url = config.settings["db-postgres"].connectionString;
-
-  if (!url) {
-    throw new Error("PostgreSQL connection is not configured.");
-  }
-
-  connection ??= connect(url).catch(error => {
+  connection ??= getSecret("postgres-url").then(url => connect(url)).catch(error => {
     connection = undefined;
     throw error;
   });

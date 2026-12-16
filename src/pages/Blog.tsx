@@ -6,16 +6,26 @@ export const posts = Object.entries(
   import.meta.glob<string>('../../content/posts/*.md', { eager: true, query: '?raw', import: 'default' }),
 ).map(([path, markdown]) => {
   const slug = path.slice(path.lastIndexOf('/') + 1).replace(/\.md$/, '')
-  const heading = markdown.match(/^# +(.+)\r?$/m)
-  const body = (heading ? markdown.replace(heading[0], '') : markdown).trim()
+  const metadata = markdown.match(/^<!-- blog: ([^\r\n]+?) -->\r?\n/)
+  const content = metadata ? markdown.slice(metadata[0].length) : markdown
+  const heading = content.match(/^# +(.+)\r?$/m)
+  const body = (heading ? content.replace(heading[0], '') : content).trim()
+  const date = slug.match(/^(\d{4}-\d{2}-\d{2})-/)?.[1] ?? ''
+  const publishedAt = metadata?.[1].startsWith('published-at ')
+    ? Date.parse(metadata[1].slice('published-at '.length))
+    : NaN
   return {
     slug,
     title: heading?.[1].trim() || slug.replaceAll('-', ' '),
-    date: slug.match(/^(\d{4}-\d{2}-\d{2})-/)?.[1] ?? '',
+    date,
+    publishedAt: Number.isFinite(publishedAt) ? publishedAt : Date.parse(date) || 0,
+    listLast: metadata?.[1] === 'list-last',
     intro: body.split(/\r?\n[\t ]*\r?\n/, 1)[0],
     body,
   }
-}).sort((left, right) => right.date.localeCompare(left.date) || right.slug.localeCompare(left.slug))
+}).sort((left, right) => Number(left.listLast) - Number(right.listLast) ||
+  right.date.localeCompare(left.date) || right.publishedAt - left.publishedAt ||
+  right.slug.localeCompare(left.slug))
 
 type Post = (typeof posts)[number]
 
