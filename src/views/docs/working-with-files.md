@@ -4,6 +4,8 @@ The recommended approach to working with files in DeskMVC is to use the Workspac
 
 Models can also use the standard Node.js filesystem APIs when unrestricted filesystem access is required.
 
+See the [local-first Electron guide](/docs/local-first-electron) for writable data locations and offline recovery, and the [Notes Workspace example](/examples/notes-workspace) for a complete Markdown editor.
+
 ## The Workspace plugin
 
 The `@deskmvc/workspace` package provides a workspace-relative filesystem API for reading, writing, copying, moving, deleting and discovering files.

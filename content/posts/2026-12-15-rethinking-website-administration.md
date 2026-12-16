@@ -93,3 +93,5 @@ A content management application is a particularly interesting example, but the 
 For years, we've been moving applications from the desktop to the web. I suspect we're about to spend considerably more time exploring which parts of those applications belong back on the desktop.
 
 The web is an extraordinary medium for distributing information. It doesn't necessarily need to be the place where we do all the work of producing it.
+
+Explore the [desktop Markdown content manager](/examples/blog) and [workspace file APIs](/docs/working-with-files) for working examples of file-based editing.

@@ -74,3 +74,5 @@ deskmvc new my-desktop-app
 Start with a blank project or explore one of the included examples. Give your coding agent the DeskMVC skills and see what you can build.
 
 Most importantly, have fun with it. Building software is becoming interesting in an entirely new way, and I think we're just beginning to explore what's possible.
+
+[Create an Electron app with React and TypeScript](/docs/quickstart) or follow the [controller-to-renderer IPC example](/docs/electron-ipc).

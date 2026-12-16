@@ -14,13 +14,16 @@ DeskMVC provides plugins for several widely used database systems. Applications 
 | SQL Server | `@deskmvc/db-sqlserver` | Enterprise data and business systems |
 | Oracle | `@deskmvc/db-oracle` | Enterprise databases |
 | MongoDB | `@deskmvc/db-mongodb` | Document-oriented data |
-| Amazon DynamoDB | [`@deskmvc/db-dynamodb`](/plugins/db-dynamodb) | Managed key-value and document data |
 | Redis | `@deskmvc/db-redis` | Caching, messaging and shared state |
 | Valkey | `@deskmvc/db-valkey` | Caching, messaging and shared state |
 
 Applications install whichever database plugins they need. There is no requirement to use a particular database or limit an application to a single database system.
 
+For a managed AWS database, see [Amazon DynamoDB with Electron](/docs/dynamodb-with-electron) for a direct AWS SDK integration.
+
 Although these databases are commonly hosted on remote servers, the same plugins can connect to database servers running locally.
+
+Keep connection strings out of the renderer and decide whether clients should connect directly or use a backend. See [credential management in Electron](/docs/electron-credentials).
 
 ## Database connectivity
 

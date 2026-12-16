@@ -120,7 +120,7 @@ export function UILibrary() {
     </p>
 
     <h2>Exploring the components</h2>
-    <p>The UI library is organized into eight groups of components.</p>
+    <p>Find each component’s props and usage in the <a href="/docs/components">React component reference</a>. The library is organized into eight groups.</p>
     <table>
       <thead>
         <tr>

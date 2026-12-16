@@ -10,6 +10,8 @@
     "deploy:functions": "firebase deploy --only functions",
     "deploy:firebase": "firebase deploy --only firestore:rules,firestore:indexes,storage",
     "typecheck": "astro check",
+    "verify:discovery": "node scripts/verify-discovery.mjs",
+    "verify:production": "node scripts/verify-production.mjs",
     "preview": "astro preview",
     "sync:docs": "node scripts/sync-docs.mjs",
     "sync:plugins": "node scripts/sync-plugins.mjs",
@@ -32,6 +34,8 @@
     "@types/react-dom": "^19.3.0",
     "astro": "7.5.2",
     "cheerio": "1.2.0",
+    "turndown": "^7.2.5",
+    "turndown-plugin-gfm": "^1.0.2",
     "typescript": "^6.0.0"
   }
 }

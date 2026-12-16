@@ -1,0 +1,88 @@
+---
+import { uiComponents } from '../../../views/uiComponents'
+import { CodeBlock } from '../../../components/CodeBlock'
+import SiteLayout from '../../../layouts/SiteLayout.astro'
+
+const componentUrl = (slug: string) => `/docs/components/${slug}`
+
+export function getStaticPaths() {
+  return [
+    { params: { component: undefined }, props: { component: undefined } },
+    ...uiComponents.map(component => ({ params: { component: component.slug }, props: { component } })),
+  ]
+}
+
+const { component } = Astro.props
+const categories = [...new Set(uiComponents.map(item => item.category))]
+const guides: Record<string, { href: string; label: string }> = {
+  Layout: { href: '/docs/layout-and-composition', label: 'Compose a desktop application layout' },
+  Content: { href: '/docs/themes-and-design-tokens', label: 'Use desktop themes and design tokens' },
+  'Controls and forms': { href: '/docs/forms-and-controls', label: 'Build desktop forms and interactive controls' },
+  Navigation: { href: '/docs/application-shells', label: 'Build desktop navigation and application shells' },
+  Data: { href: '/examples/chart-gallery', label: 'Run the React desktop dashboard example' },
+  Workspace: { href: '/examples/notes-workspace', label: 'Run the local Markdown workspace example' },
+  Feedback: { href: '/docs/interactive-views', label: 'Show results and errors in interactive views' },
+  Charts: { href: '/plugins/ui-charts', label: 'Configure React charts and dashboards in Electron' },
+  Shell: { href: '/docs/application-shells', label: 'Build an Electron application shell' },
+}
+const related = component && guides[component.category]
+const isChart = component?.packageName === '@deskmvc/ui-charts'
+const title = component ? `${component.name} React component for Electron` : 'React component reference for Electron'
+const description = component
+  ? `${component.description} See ${component.name} props, composition notes, and an Electron React example.`
+  : 'Browse DeskMVC React components for Electron by category. Find TypeScript props, composition notes, and Workbench examples for desktop interfaces.'
+const path = component ? componentUrl(component.slug) : '/docs/components'
+---
+<SiteLayout {path} {title} {description} article={component ? { type: 'TechArticle' } : undefined}>
+  <div class="home">
+    <article class="site-container examples-page article-content" aria-labelledby="component-title">
+      <div class="prose">
+        <a class="docs-back" href={component ? '/docs/components' : '/docs/ui-library'}>{component ? 'All React components' : 'React UI library'}</a>
+        <h1 id="component-title">{title}</h1>
+        {component ? <>
+          <p>{component.description}</p>
+          <h2>Installation and setup</h2>
+          <CodeBlock code={`npm install ${component.packageName}`} language="bash" />
+          <p>Import <code>@deskmvc/ui/styles.css</code> in your app stylesheet and use <code>{component.name}</code> in a React renderer. See the <a href="/docs/ui-library">UI library guide</a> for package and theme setup.</p>
+          <h2>Composition</h2>
+          <p>{component.composition}</p>
+          <h2>{isChart ? 'React example' : 'Workbench example'}</h2>
+          {isChart ? <p>Try this chart in the <a href="/examples/chart-gallery">runnable Chart Gallery</a>.</p> : <p>This excerpt uses the Workbench’s preview props and helpers. Open <code>{component.name}</code> in the <a href="/examples/ui-workbench">runnable UI Workbench</a> to test it, or see the <a href="https://github.com/DeskMVC/core/blob/main/examples/ui-workbench/app/views/previews.tsx">full preview source</a>.</p>}
+          <CodeBlock code={component.example} language="tsx" />
+          <h2>React props</h2>
+          {component.properties.length ? <dl class="entry-list">
+            {component.properties.map(prop => <div>
+              <dt><code>{prop.name}</code>{prop.required ? ' (required)' : ''}</dt>
+              <dd>
+                <code>{prop.type}</code>
+                {prop.allowedValues && <span> · Values <code>{prop.allowedValues.map(value => JSON.stringify(value)).join(', ')}</code></span>}
+                {prop.default !== null && <span> · Default <code>{prop.default}</code></span>}
+              </dd>
+            </div>)}
+          </dl> : <p>The registry lists no component-specific props.</p>}
+          {related && <p><a href={related.href}>{related.label}</a></p>}
+        </> : <>
+          <p>Explore React components in <code>@deskmvc/ui</code> and <code>@deskmvc/ui-charts</code>. Try them in the <a href="/examples/ui-workbench">UI Workbench</a> and <a href="/examples/chart-gallery">Chart Gallery</a>.</p>
+          {categories.map(category => <section>
+            <h2>{category}</h2>
+            <ul class="component-reference-list">
+              {uiComponents.filter(item => item.category === category).map(item => <li>
+                <a href={componentUrl(item.slug)}>{item.name}</a>
+                <span>{item.description}</span>
+              </li>)}
+            </ul>
+          </section>)}
+        </>}
+      </div>
+    </article>
+  </div>
+</SiteLayout>
+
+<style>
+  .component-reference-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+    gap: .5rem 1.5rem;
+  }
+  .component-reference-list li span { display: block; }
+</style>

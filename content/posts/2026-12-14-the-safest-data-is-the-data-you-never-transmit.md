@@ -53,3 +53,5 @@ AI gives us the opportunity to build more software for more specific purposes. A
 Perhaps the next generation of software will be less centralized, more personal and considerably simpler to operate.
 
 The safest data is the data you never transmit.
+
+For an implementation example, see [building a local-first Electron application](/docs/local-first-electron) and [choosing where desktop AI inference runs](/docs/electron-ai-apps).

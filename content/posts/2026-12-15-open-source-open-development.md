@@ -51,3 +51,5 @@ We want the community to help direct the development of DeskMVC, while our devel
 The framework is free. The source is open. And participation should be as simple as having something useful to contribute.
 
 **Have an idea? [Submit an issue](/contribute). Help us build DeskMVC.**
+
+For a development workflow inside an Electron project, see [working with AI coding agents](/docs/developing-with-ai) and the [React component registry](/docs/component-registry).

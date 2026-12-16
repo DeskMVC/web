@@ -60,14 +60,15 @@ export default function Home({ message, links }: { message: string; links: typeo
 
 export function Quickstart() {
   return <>
-    <p>Let's build a desktop application. We'll start with a blank DeskMVC project and take a quick look at how it works.</p>
-    <p>Install the DeskMVC CLI and create your first project.</p>
+    <p>Create an Electron desktop app with React and TypeScript. The DeskMVC starter wires a window, a preload bridge, a controller, and a React view together so you can start by writing an application feature.</p>
+    <p>Install the DeskMVC CLI and create your first project. Use the Node.js version specified in the <a href="https://github.com/DeskMVC/core#create-an-app">Core setup instructions</a>.</p>
     <CodeBlock code={`npm install --global @deskmvc/cli\ndeskmvc new ${projectName}`} language="bash" />
     <p>
       The CLI includes several example applications that you can use as starting points for your own
       projects. We will start with a blank project.
     </p>
     <CodeBlock code={templatePicker} language="plain" />
+    <p>Pick the blank starter to follow this guide. For a starting point with real data or UI, use the <a href="/examples/todo-db-sqlite">SQLite task list</a>, <a href="/examples/notes-workspace">Markdown notes workspace</a>, or <a href="/examples/layouts">desktop layout example</a>. An installed CLI lists the templates included with that release.</p>
     <p>Once the build is complete, Electron will open your new app.</p>
     <div className="screenshot-frame quickstart-preview">
       <img

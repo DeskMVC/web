@@ -4,6 +4,8 @@ One of the advantages of developing desktop applications is that we can embed a 
 
 DeskMVC provides two plugins for embedded databases: SQLite and DuckDB. Both run locally, but they are designed for different types of workloads.
 
+For storage location, backups, and offline testing, see [building local-first Electron applications](/docs/local-first-electron).
+
 ## Choosing a local database
 
 | | SQLite | DuckDB |

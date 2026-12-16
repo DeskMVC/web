@@ -65,3 +65,5 @@ Our goal isn't to remove people from software development. It's to enable more p
 DeskMVC is both the product of this process and an ongoing experiment in how it can work.
 
 We invite you to [contribute to DeskMVC](https://deskmvc.com/contribute) and help shape its development.
+
+To apply the same incremental approach to an Electron feature, start with the [AI coding agent guide](/docs/developing-with-ai).

@@ -2,6 +2,8 @@ The DeskMVC UI library includes a machine-readable registry describing its compo
 
 Rather than maintaining a separate set of component definitions, DeskMVC generates the registry directly from its TypeScript source code. As the library evolves, the registry can be regenerated to reflect changes to component interfaces and their usage examples.
 
+The [React component reference](/docs/components) renders this registry as browsable pages with Workbench excerpts and related Electron examples.
+
 ## Accessing the registry
 
 The registry is available through `@deskmvc/ui/registry`.

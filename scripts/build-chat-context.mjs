@@ -3,6 +3,33 @@ import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { load } from 'cheerio'
+import TurndownService from 'turndown'
+import { gfm } from 'turndown-plugin-gfm'
+import { markdownPath, siteOrigin } from '../site.config.mjs'
+
+const markdownOptions = { headingStyle: 'atx', codeBlockStyle: 'fenced' }
+const markdown = new TurndownService(markdownOptions).use(gfm)
+const anthologyMarkdown = new TurndownService(markdownOptions).use(gfm)
+anthologyMarkdown.addRule('pageHeading', {
+  filter: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'],
+  replacement(content, node) {
+    const level = Math.min(Number(node.nodeName[1]) + 1, 6)
+    return `\n\n${'#'.repeat(level)} ${content.trim()}\n\n`
+  },
+})
+
+function pageMarkdown($, canonical) {
+  const main = $('main').clone()
+  main.find('nav, svg, script, style, button, form, .beta-notice, [hidden], [role="status"]').remove()
+  main.find('h1').first().remove()
+  main.find('a[href], img[src]').each((_, element) => {
+    const attribute = element.name === 'a' ? 'href' : 'src'
+    const value = $(element).attr(attribute)
+    if (value) $(element).attr(attribute, new URL(value, canonical).href)
+  })
+  const html = main.html() ?? ''
+  return { companionBody: markdown.turndown(html).trim(), fullText: anthologyMarkdown.turndown(html).trim() }
+}
 
 function pageText($, main) {
   main.find('nav, aside, svg, script, style, button, [role="status"]').remove()
@@ -24,45 +51,62 @@ export async function publishSiteIndexes(directory) {
   const pages = []
   for (const file of files) {
     const $ = load(await readFile(join(root, file), 'utf8'))
+    if ($('meta[http-equiv="refresh"]').length ||
+        $('meta[name="robots"], meta[name="googlebot"], meta[name="bingbot"]')
+          .toArray().some(tag => /(?:^|[\s,])(?:noindex|none)(?:$|[\s,])/i.test($(tag).attr('content') ?? ''))) continue
     const canonical = $('link[rel="canonical"]').attr('href')
     if (!canonical) continue
     const path = file === 'index.html' ? '/' : '/' + file.slice(0, -5).split(sep).join('/')
-    const title = path === '/' ? 'DeskMVC' : $('main h1').first().text().trim() || $('title').text().replace(/^DeskMVC · /, '')
+    const title = path === '/' ? 'DeskMVC' : $('main h1').first().text().trim() || $('title').text().replace(/ \| DeskMVC$/, '')
     const description = $('meta[name="description"]').attr('content')
+    if (new URL(canonical).origin !== siteOrigin) throw new Error(`Unexpected canonical host for ${path}: ${canonical}`)
+    const text = new URL(canonical).pathname === path ? pageMarkdown($, canonical) : undefined
     const content = pageText($, $('main'))
     if (!title || !description || !content) throw new Error(`Missing page metadata or content for ${path}`)
-    pages.push({ path, title, description, content, canonical })
+    pages.push({ path, title, description, content, canonical, ...text })
   }
 
   const home = pages.find(page => page.path === '/')
   if (!home) throw new Error('Missing DeskMVC home page')
-  const origin = new URL(home.canonical).origin
   const canonicalPages = pages.filter(page => new URL(page.canonical).pathname === page.path)
+  const companions = canonicalPages.map(({ path, title, canonical, companionBody }) =>
+    writeFile(join(root, markdownPath(path).slice(1)),
+      [`# ${quoteMarkdown(title)}`, '', `Source: <${canonical}>`, '', companionBody, ''].join('\n')),
+  )
   const xml = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     ...canonicalPages.map(({ canonical }) => `  <url><loc>${quoteXml(canonical)}</loc></url>`),
     '</urlset>',
   ].join('\n')
-  const llms = ['# DeskMVC', '', `> ${home.description}`]
+  const introduction = ['# DeskMVC', '', `> ${home.description}`]
+  const llms = [...introduction, '', `[Complete documentation and examples](${siteOrigin}/llms-full.txt) are available as a single Markdown document.`]
   const sections = [
-    ['Start here', path => ['/', '/docs', '/contribute'].includes(path)],
-    ['Documentation', path => path.startsWith('/docs/')],
+    ['Start here', path => path === '/' || path === '/docs'],
+    ['Documentation', path => path.startsWith('/docs/') && !path.startsWith('/docs/components/')],
+    ['React component reference', path => path.startsWith('/docs/components/')],
     ['Plugins', path => path.startsWith('/plugins')],
     ['Examples', path => path.startsWith('/examples')],
     ['Blog', path => path.startsWith('/blog')],
-    ['Optional', path => ['/license', '/privacy', '/terms'].includes(path)],
   ]
-  for (const [heading, match] of sections) {
+  const remaining = new Set([home, ...canonicalPages])
+  const full = [...introduction, '', `[Browse the document index](${siteOrigin}/llms.txt).`]
+  for (const [heading, match] of [...sections, ['Optional', () => true]]) {
     llms.push('', `## ${heading}`, '')
-    for (const { path, title, description, canonical } of canonicalPages.filter(page => match(page.path))) {
-      llms.push(`- [${quoteMarkdown(title)}](${canonical}): ${description}`)
+    for (const page of remaining) {
+      if (!match(page.path)) continue
+      const { path, title, description, canonical, fullText } = page
+      llms.push(`- [${quoteMarkdown(title)}](${siteOrigin}${markdownPath(path)}): ${description}`)
+      full.push('', '---', '', `## ${quoteMarkdown(title)}`, '', `Source: <${canonical}>`, '', fullText)
+      remaining.delete(page)
     }
   }
-  llms.push('', `- [Website license text](${origin}/license.txt)`)
+  llms.push('', `- [Website license text](${siteOrigin}/license.txt)`)
   await Promise.all([
+    ...companions,
     writeFile(join(root, 'sitemap.xml'), xml + '\n'),
     writeFile(join(root, 'llms.txt'), llms.join('\n') + '\n'),
+    writeFile(join(root, 'llms-full.txt'), full.join('\n') + '\n'),
   ])
 
   pages.push({
