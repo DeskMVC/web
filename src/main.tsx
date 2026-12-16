@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
+import { trackEvent, trackPageView } from './analytics'
 import { BetaNotice } from './components/BetaNotice'
 import { ChatPanel } from './components/ChatPanel'
 import { SiteFooter, SiteHeader } from './components/SiteChrome'
@@ -175,9 +176,19 @@ function App() {
     }
   }, [route, title, homeSection, isDocs, docHeading])
 
+  useEffect(() => {
+    trackPageView(title === 'Page not found' ? '/404' : route, `DeskMVC · ${title}`)
+  }, [route, title])
+
   return <div className="site-shell">
     <SiteHeader section={section} user={user} chatOpen={chatOpen} chatToggleRef={chatToggleRef}
-      toggleChat={() => chatOpen ? closeChat() : setChatOpen(true)} />
+      toggleChat={() => {
+        if (chatOpen) closeChat()
+        else {
+          setChatOpen(true)
+          trackEvent('chat_opened')
+        }
+      }} />
     <div className="site-content">
       <main>
         <BetaNotice />

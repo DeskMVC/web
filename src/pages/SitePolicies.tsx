@@ -15,7 +15,13 @@ function Privacy() {
       whether chat is open, and where the visible chat transcript begins after a reset. Clearing the
       site’s browser data resets these preferences.
     </p>
-    <p>The website uses no first-party analytics or advertising cookies.</p>
+    <h2>Google Analytics</h2>
+    <p>
+      We use Google Analytics to understand how visitors use the site. It measures page visits and
+      interactions such as opening chat, sending a chat message, and submitting a contribution.
+      Google Analytics may use cookies to measure visits and interactions. We do not send chat
+      messages, contribution titles or details, or account identifiers in these analytics events.
+    </p>
 
     <h2>AI review of chat messages and feedback</h2>
     <p>
