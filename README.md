@@ -20,7 +20,7 @@ Run `npm run sync:plugins` to refresh the Plugins catalog from DeskMVC Core on G
 
 ## Deployment
 
-Set the [GitHub Pages publishing source](https://github.com/DeskMVC/web/settings/pages) to **GitHub Actions**. The [Pages workflow](.github/workflows/pages.yml) builds the React site and publishes `dist/` on pushes to `main`. GitHub Pages uses hash URLs for blog and docs routes, so direct visits work without server-side routing.
+The [Firebase Hosting workflow](.github/workflows/firebase-hosting-merge.yml) builds the React site and deploys `dist/` on pushes to `main`. Firebase Hosting rewrites direct requests to app routes such as `/docs/quickstart` to `index.html`.
 
 ## License
 

@@ -149,7 +149,7 @@ function ExampleSidebar({ slug, title }: { slug: Example[2]; title: string }) {
       <h2 id="other-examples-title">Other examples</h2>
       <ul className="project-sidebar-links">
         {examples.filter(([, , otherSlug]) => otherSlug !== slug).map(([Icon, name, otherSlug]) => <li key={otherSlug}>
-          <a href={`#/examples/${otherSlug}`}><Icon size={16} aria-hidden="true" /> {name}</a>
+          <a href={`/examples/${otherSlug}`}><Icon size={16} aria-hidden="true" /> {name}</a>
         </li>)}
       </ul>
     </nav>
@@ -168,7 +168,7 @@ export function Examples() {
               <h2>{title}</h2>
               <p>{description}</p>
               <div className="project-actions">
-                <a className="project-action primary-project-action" href={`#/examples/${slug}`} aria-label={`View project for ${title}`}>
+                <a className="project-action primary-project-action" href={`/examples/${slug}`} aria-label={`View project for ${title}`}>
                   View Project <ArrowRight size={15} aria-hidden="true" />
                 </a>
                 <SourceLink slug={slug} title={title} />
@@ -184,7 +184,7 @@ export function Examples() {
 export function ExampleProject({ example: [, title, slug, description] }: { example: Example }) {
   return <ProjectLayout titleId="project-title">
     <div className="project-detail">
-      <a href="#/examples">All examples</a>
+      <a href="/examples">All examples</a>
       <ExampleSection title={title} headingLevel={1} headingId="project-title" screenshot={<ExampleScreenshot slug={slug} />}>
         <p>{description}</p>
       </ExampleSection>

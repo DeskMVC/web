@@ -104,7 +104,7 @@ const docSections: { id: string; title: string; topics: DocTopic[] }[] = [
 export const docTopics = docSections.flatMap(section => section.topics)
 
 export const packageSlug = (entry: PackageEntry) => entry.name.slice(entry.name.lastIndexOf('/') + 1)
-export const packageUrl = (entry: PackageEntry) => `#/docs/${packageSlug(entry)}`
+export const packageUrl = (entry: PackageEntry) => `/docs/${packageSlug(entry)}`
 const packageSource = (entry: PackageEntry) => `${source}/tree/main/${entry.path}`
 
 function PackageDocs({ entry }: { entry: PackageEntry }) {
@@ -125,7 +125,7 @@ function PackageDocs({ entry }: { entry: PackageEntry }) {
   }
 
   return <div className="prose">
-    <a className="docs-back" href="#/docs/packages">All packages</a>
+    <a className="docs-back" href="/docs/packages">All packages</a>
     <h1 id="docs-title">{entry.name}</h1>
     <p>Version {entry.version} · <a href={packageSource(entry)}>Package source</a></p>
     {entry.description && <p>{entry.description}</p>}
@@ -202,7 +202,7 @@ export function Docs({ entry, topic, route, activeHeading }: {
                 <summary>{section.title}</summary>
                 <ul className="project-sidebar-links">
                   {section.topics.map(item => <li key={item.slug}>
-                    <a href={`#/docs/${item.slug}`} aria-current={item === topic ? 'page' : undefined}>{item.title}</a>
+                    <a href={`/docs/${item.slug}`} aria-current={item === topic ? 'page' : undefined}>{item.title}</a>
                   </li>)}
                 </ul>
               </details>
@@ -212,7 +212,7 @@ export function Docs({ entry, topic, route, activeHeading }: {
             <details key={String(!topic)} open={!topic}>
               <summary>Packages</summary>
               <ul className="project-sidebar-links">
-                <li><a href="#/docs/packages" aria-current={!topic && !entry ? 'page' : undefined}>All packages</a></li>
+                <li><a href="/docs/packages" aria-current={!topic && !entry ? 'page' : undefined}>All packages</a></li>
                 {packages.map(item => <li key={item.name}>
                   <a href={packageUrl(item)} aria-current={item === entry ? 'page' : undefined}>{item.name}</a>
                 </li>)}
@@ -225,7 +225,7 @@ export function Docs({ entry, topic, route, activeHeading }: {
         <h2 id="docs-outline-title">On this page</h2>
         <ul className="project-sidebar-links">
           {headings.map(({ id, title, level }) => <li key={id} style={{ paddingInlineStart: `${(level - 2) * .65}rem` }}>
-            <a href={`#${route}#${id}`} aria-current={activeHeading === id ? 'location' : undefined}
+            <a href={`#${id}`} aria-current={activeHeading === id ? 'location' : undefined}
               onClick={() => {
                 if (activeHeading !== id) return
                 const target = document.getElementById(id)

@@ -24,9 +24,9 @@ export function CoreConcepts() {
     </p>
     <h2>Models, views and controllers</h2>
     <ul>
-      <li><a href="#/docs/models">Models</a> contain business logic and manage access to data, files and external services.</li>
-      <li><a href="#/docs/views">Views</a> are React components responsible for presenting data and handling user interaction.</li>
-      <li><a href="#/docs/controllers">Controllers</a> handle application requests, interact with models and return responses.</li>
+      <li><a href="/docs/models">Models</a> contain business logic and manage access to data, files and external services.</li>
+      <li><a href="/docs/views">Views</a> are React components responsible for presenting data and handling user interaction.</li>
+      <li><a href="/docs/controllers">Controllers</a> handle application requests, interact with models and return responses.</li>
     </ul>
     <p>
       When a user navigates to a route, DeskMVC invokes the corresponding controller action.
@@ -50,8 +50,8 @@ export function CoreConcepts() {
     </p>
     <CodeBlock code={projectTree} language="plain" />
     <p>
-      The <a href="#/examples/greeting">Greeting example</a> demonstrates the relationship between
-      models, views and controllers in a minimal application. Additional <a href="#/examples">examples</a>{' '}
+      The <a href="/examples/greeting">Greeting example</a> demonstrates the relationship between
+      models, views and controllers in a minimal application. Additional <a href="/examples">examples</a>{' '}
       cover interactive views, local file storage, SQLite databases and shared application layouts.
     </p>
   </>

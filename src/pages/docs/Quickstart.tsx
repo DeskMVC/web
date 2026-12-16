@@ -125,7 +125,7 @@ export function Quickstart() {
         a simple utility, a data management tool or a sophisticated AI workspace, the same three pieces
         work together in much the same way.
       </p>
-      <p>Take a look at the <a href="#/examples">other example applications</a> to see where you can go from here.</p>
+      <p>Take a look at the <a href="/examples">other example applications</a> to see where you can go from here.</p>
     </ExampleSection>
   </>
 }

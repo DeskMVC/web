@@ -143,7 +143,7 @@ export function Views() {
       This allows you to combine traditional controller-rendered views with highly interactive
       React interfaces while keeping business logic and access to local resources in the main process.
     </p>
-    <p>We'll explore these patterns in <strong><a href="#/docs/interactive-views">Interactive Views</a></strong>.</p>
+    <p>We'll explore these patterns in <strong><a href="/docs/interactive-views">Interactive Views</a></strong>.</p>
 
     <h2>Examples</h2>
     <ul>

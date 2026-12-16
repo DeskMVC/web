@@ -1,0 +1,37 @@
+.account-action {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 2.35rem;
+  padding: .35rem .55rem;
+  border: 0;
+  border-radius: .45rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.account-action svg { flex: none; }
+.account-action:hover:not(:disabled) { background: #23313b; }
+.account-action:focus-visible { outline: 2px solid #89c6ff; outline-offset: 2px; }
+.account-action:disabled { opacity: .55; cursor: default; }
+
+.account-popover {
+  position: fixed;
+  inset: calc(var(--account-top, 3.7rem) + .35rem)
+    clamp(1rem, var(--account-right, 1rem), max(1rem, 100vw - 17rem)) auto auto;
+  width: min(16rem, 100vw - 2rem);
+  margin: 0;
+  padding: .8rem;
+  border: 1px solid #344452;
+  border-radius: .55rem;
+  background: #151d25;
+  color: #f0f5fc;
+  box-shadow: 0 .5rem 1.5rem #0006;
+  overflow-wrap: anywhere;
+}
+
+.account-popover p { margin: .25rem 0 0; color: #c6d1de; font-size: .9rem; }
+.account-popover [role="alert"] { color: #ffbfbc; }
+.account-action { margin-top: .55rem; background: #1c2c3a; }

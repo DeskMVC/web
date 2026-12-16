@@ -5,13 +5,18 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npm run typecheck && vite build",
+    "build": "npm run typecheck && vite build && npm run build:chat-context",
+    "deploy:web": "npm run build && firebase deploy --only hosting",
+    "deploy:functions": "firebase deploy --only functions",
+    "deploy:firebase": "firebase deploy --only firestore:rules,firestore:indexes,storage",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview",
     "sync:docs": "node scripts/sync-docs.mjs",
-    "sync:plugins": "node scripts/sync-plugins.mjs"
+    "sync:plugins": "node scripts/sync-plugins.mjs",
+    "build:chat-context": "node scripts/build-chat-context.ts"
   },
   "dependencies": {
+    "firebase": "^13.5.1",
     "lucide-react": "^1.91.0",
     "prismjs": "^1.30.0",
     "react": "^19.3.1",

@@ -87,7 +87,7 @@ export function Introduction() {
 
     <h2>Getting started</h2>
     <p>
-      The quickest way to learn DeskMVC is to build something. The <a href="#/docs/quickstart">Quickstart</a>{' '}
+      The quickest way to learn DeskMVC is to build something. The <a href="/docs/quickstart">Quickstart</a>{' '}
       walks you through creating your first desktop application in a matter of minutes.
     </p>
     <p>
@@ -96,7 +96,7 @@ export function Introduction() {
       desktop application layouts.
     </p>
     <p>
-      <a href="#/examples">Explore the examples</a>, experiment with the code and use them as starting
+      <a href="/examples">Explore the examples</a>, experiment with the code and use them as starting
       points for your own applications.
     </p>
   </>

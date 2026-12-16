@@ -3,6 +3,8 @@ import remarkGfm from 'remark-gfm'
 import { CodeBlock, type CodeLanguage } from './CodeBlock'
 
 const languages: ReadonlyMap<string, CodeLanguage> = new Map([
+  ['language-js', 'javascript'],
+  ['language-javascript', 'javascript'],
   ['language-ts', 'typescript'],
   ['language-typescript', 'typescript'],
   ['language-tsx', 'tsx'],
@@ -11,9 +13,10 @@ const languages: ReadonlyMap<string, CodeLanguage> = new Map([
   ['language-json', 'json'],
 ])
 
-export function DocsMarkdown({ children }: { children: string }) {
+export function DocsMarkdown({ children, appearance }: { children: string; appearance?: 'chat' }) {
   return <Markdown
     remarkPlugins={[remarkGfm]}
+    skipHtml={appearance === 'chat'}
     components={{
       pre({ node, children: block, ...props }) {
         const code = node?.children[0]
@@ -21,7 +24,7 @@ export function DocsMarkdown({ children }: { children: string }) {
           const classes = code.properties.className
           const language = Array.isArray(classes) ? languages.get(String(classes[0])) : undefined
           const source = code.children.map(child => child.type === 'text' ? child.value : '').join('')
-          return <CodeBlock code={source.replace(/\n$/, '')} language={language ?? 'plain'} />
+          return <CodeBlock code={source.replace(/\n$/, '')} language={language ?? 'plain'} appearance={appearance} />
         }
         return <pre {...props}>{block}</pre>
       },
