@@ -1,0 +1,101 @@
+---
+import logo from '../assets/deskmvc-logo.png?url'
+import socialImage from '../assets/architecture-blueprint.webp?url'
+import { BetaNotice } from '../components/BetaNotice'
+import { SiteControls } from '../components/SiteControls'
+import { SiteFooter } from '../components/SiteChrome'
+import { source } from '../repository'
+import '../styles.css'
+import '../home.css'
+import '../components/SidePanel.css'
+
+interface Props {
+  path: string
+  title: string
+  description: string
+  canonicalPath?: string
+  article?: { date: string }
+  noindex?: boolean
+}
+
+const { path, title, description, canonicalPath = path, article, noindex } = Astro.props
+const canonical = new URL(canonicalPath, Astro.site)
+const fullTitle = `DeskMVC · ${title}`
+const image = new URL(socialImage, Astro.site)
+const structuredData = article ? {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: title,
+  description,
+  url: canonical.href,
+  ...(article.date && { datePublished: article.date }),
+  publisher: { '@type': 'Organization', name: 'DeskMVC', url: Astro.site!.href },
+} : path === '/' ? {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareSourceCode',
+  name: 'DeskMVC',
+  description,
+  url: canonical.href,
+  codeRepository: 'https://github.com/DeskMVC/core',
+  programmingLanguage: 'TypeScript',
+  sameAs: source,
+} : undefined
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <>
+      <link rel="canonical" href={canonical.href} />
+      <meta property="og:site_name" content="DeskMVC" />
+      <meta property="og:type" content={article ? 'article' : 'website'} />
+      <meta property="og:title" content={fullTitle} />
+      <meta property="og:description" content={description} />
+      <meta property="og:url" content={canonical.href} />
+      <meta property="og:image" content={image.href} />
+      <meta property="og:image:alt" content="DeskMVC application architecture diagram" />
+      {article?.date && <meta property="article:published_time" content={article.date} />}
+      <meta name="twitter:card" content="summary_large_image" />
+    </>}
+    <link rel="icon" type="image/png" sizes="96x96" href={logo} />
+    {structuredData && <script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />}
+    {path === '/' && <script is:inline>
+      if (location.hash.startsWith('#/')) {
+        const target = new URL(location.origin + location.hash.slice(1));
+        if (target.origin === location.origin && target.href !== location.href) {
+          if (!target.search) target.search = location.search;
+          location.replace(target.href);
+        }
+      }
+    </script>}
+  </head>
+  <body>
+    <div id="root">
+      <div class="site-shell">
+        <header class="site-bar site-header"><SiteControls client:load section={path.split('/')[1] ?? ''} /></header>
+        <div class="site-content">
+          <main>
+            <BetaNotice client:load />
+            <slot />
+          </main>
+          <SiteFooter route={path} />
+        </div>
+        <aside id="site-chat" class="side-panel" tabindex="-1" hidden aria-label="Ask a question about DeskMVC"></aside>
+      </div>
+    </div>
+    <script>
+      import { trackPageView } from '../analytics'
+
+      const path = location.pathname.replace(/\/+$/, '') || '/'
+      trackPageView(document.querySelector('meta[name="robots"][content="noindex"]') ? '/404' : path, document.title)
+      if (path === '/architecture' && !location.hash) {
+        const target = document.getElementById('architecture')
+        target?.focus({ preventScroll: true })
+        target?.scrollIntoView()
+      }
+    </script>
+  </body>
+</html>

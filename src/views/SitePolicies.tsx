@@ -84,7 +84,7 @@ function License() {
   return <>
     <p>The DeskMVC website package is licensed under the MIT License.</p>
     <pre className="license-text">{websiteLicense}</pre>
-    <p><a href="/LICENSE">View the plain-text license</a>.</p>
+    <p><a href="/license.txt">View the plain-text license</a>.</p>
     <p>
       For DeskMVC framework code and examples, see the <a href={frameworkLicense}>DeskMVC Core license</a>{' '}
       and any license provided with the relevant package.

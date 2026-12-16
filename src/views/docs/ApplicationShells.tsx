@@ -1,8 +1,8 @@
-import aiWorkspace from '../../assets/shell-diagrams/ai-workspace.svg'
-import applicationShell from '../../assets/shell-diagrams/application-shell.svg'
-import contentEditor from '../../assets/shell-diagrams/content-editor.svg'
-import dataManager from '../../assets/shell-diagrams/data-manager.svg'
-import developmentEnvironment from '../../assets/shell-diagrams/development-environment.svg'
+import aiWorkspace from '../../assets/shell-diagrams/ai-workspace.svg?url'
+import applicationShell from '../../assets/shell-diagrams/application-shell.svg?url'
+import contentEditor from '../../assets/shell-diagrams/content-editor.svg?url'
+import dataManager from '../../assets/shell-diagrams/data-manager.svg?url'
+import developmentEnvironment from '../../assets/shell-diagrams/development-environment.svg?url'
 import { CodeBlock } from '../../components/CodeBlock'
 
 const examplesSource = 'https://github.com/DeskMVC/core/tree/main/examples'

@@ -1,7 +1,7 @@
 import { ArrowUp, RotateCcw } from 'lucide-react'
 import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react'
 import { trackEvent } from '../analytics'
-import logo from '../assets/deskmvc-logo.png'
+import logo from '../assets/deskmvc-logo.png?url'
 import type { ChatCursor, ChatMessage, ChatSession, ContributionDraft } from '../firebaseChat'
 import { DocsMarkdown } from './DocsMarkdown'
 import './ChatPanel.css'

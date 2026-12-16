@@ -1,6 +1,6 @@
 import { CircleUserRound, LogOut } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
-import type { ChatUser } from '../firebaseChat'
+import type { ChatUser } from '../firebaseAccount'
 import './AccountPopover.css'
 
 export function AccountPopover({ user }: { user?: ChatUser | null }) {
@@ -15,7 +15,7 @@ export function AccountPopover({ user }: { user?: ChatUser | null }) {
     setBusy(true)
     setError('')
     try {
-      const { signOutChatUser, signInWithGoogle } = await import('../firebaseChat')
+      const { signOutChatUser, signInWithGoogle } = await import('../firebaseAccount')
       if (user) await signOutChatUser()
       else await signInWithGoogle()
       panel.current?.hidePopover()

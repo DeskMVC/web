@@ -1,4 +1,4 @@
-import starterScreenshot from '../../assets/quickstart.webp'
+import starterScreenshot from '../../assets/quickstart.webp?url'
 import { CodeBlock } from '../../components/CodeBlock'
 import { ExampleSection } from '../../components/ExampleSection'
 
@@ -81,7 +81,7 @@ export function Quickstart() {
     </div>
     <p>That's it. You have a working desktop application. Let's open the project in your favorite editor and see what's going on behind the scenes.</p>
 
-    <ExampleSection title="The model" snippet={{ code: modelCode, language: 'typescript' }}>
+    <ExampleSection title="The model" headingId="the-model" snippet={{ code: modelCode, language: 'typescript' }}>
       <p>
         We'll start with <code>app/models/greeting.ts</code>. Our application doesn't do much yet,
         so the model is about as simple as it gets. It provides a welcome message and a couple of links.
@@ -92,7 +92,7 @@ export function Quickstart() {
       </p>
     </ExampleSection>
 
-    <ExampleSection title="The index controller">
+    <ExampleSection title="The index controller" headingId="the-index-controller">
       <p>Next, open <code>app/controllers/index/index.controller.ts</code>. This is where our application begins.</p>
       <p>
         When the application opens, DeskMVC routes the request to <code>indexAction()</code>.
@@ -106,7 +106,7 @@ export function Quickstart() {
       </p>
     </ExampleSection>
 
-    <ExampleSection title="The view" snippet={{ code: viewCode, language: 'tsx' }}>
+    <ExampleSection title="The view" headingId="the-view" snippet={{ code: viewCode, language: 'tsx' }}>
       <p>
         Finally, open <code>app/controllers/index/index.tsx</code>. This is the React component that
         renders our welcome screen.
@@ -118,7 +118,7 @@ export function Quickstart() {
       </p>
     </ExampleSection>
 
-    <ExampleSection title="Make it your own">
+    <ExampleSection title="Make it your own" headingId="make-it-your-own">
       <p>Try changing the welcome message in the model, adding another link or experimenting with the view.</p>
       <p>
         You've already seen the basic pattern behind a DeskMVC application. Whether you're building

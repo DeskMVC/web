@@ -1,17 +1,10 @@
-import { initializeApp } from 'firebase/app'
-import { getAuth, GoogleAuthProvider, linkWithPopup, onIdTokenChanged, signInAnonymously, signInWithPopup, signOut, type User, type UserCredential } from 'firebase/auth'
+import { getAuth, GoogleAuthProvider, linkWithPopup, signInAnonymously, type UserCredential } from 'firebase/auth'
+import { app, signInWithGoogle } from './firebaseAccount'
 import {
   collection, doc, documentId, endAt, getDoc, getDocs, getFirestore, limit, onSnapshot,
   orderBy, query, startAfter, startAt, Timestamp, where, type QueryDocumentSnapshot,
 } from 'firebase/firestore'
 import { getFunctions, httpsCallable } from 'firebase/functions'
-
-const app = initializeApp({
-  apiKey: 'AIzaSyBZGI38Eq0zaF7-Yw7UIZYRDFvsoQrUr-U',
-  authDomain: 'deskmvc.firebaseapp.com',
-  projectId: 'deskmvc',
-  appId: '1:570302121452:web:1c8e34e779587c20c22cc9',
-})
 
 export type ChatCursor = {
   id: string
@@ -108,24 +101,6 @@ export type ChatSession = {
 }
 
 let guestSignIn: Promise<UserCredential> | undefined
-
-export type ChatUser = Pick<User, 'uid' | 'displayName' | 'email' | 'isAnonymous'>
-
-export function watchChatUser(receive: (user: ChatUser | null) => void) {
-  return onIdTokenChanged(getAuth(app), user => {
-    receive(user && {
-      uid: user.uid, displayName: user.displayName, email: user.email, isAnonymous: user.isAnonymous,
-    })
-  })
-}
-
-export async function signInWithGoogle() {
-  await signInWithPopup(getAuth(app), new GoogleAuthProvider())
-}
-
-export function signOutChatUser() {
-  return signOut(getAuth(app))
-}
 
 async function getSiteUser() {
   const auth = getAuth(app)
