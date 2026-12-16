@@ -42,6 +42,7 @@ const categories = [...new Set(plugins.map(plugin => plugin.category))].sort()
 const exampleLinks: Record<string, { href: string; label: string }> = {
   'db-sqlite': { href: '/examples/todo-db-sqlite', label: 'Todo Database example' },
   workspace: { href: '/examples/notes-workspace', label: 'Notes Workspace example' },
+  'ui-charts': { href: '/examples/chart-gallery', label: 'Chart Gallery example' },
 }
 
 function PluginDetail({ plugin }: { plugin: Plugin }) {
