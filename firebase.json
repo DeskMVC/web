@@ -37,6 +37,26 @@
     ],
     "cleanUrls": true,
     "trailingSlash": false,
+    "headers": [
+      {
+        "source": "**/*.md",
+        "headers": [
+          { "key": "Content-Type", "value": "text/markdown; charset=utf-8" }
+        ]
+      },
+      {
+        "source": "/chat-context/**",
+        "headers": [
+      {
+        "source": "**/*.md",
+        "headers": [
+          { "key": "Content-Type", "value": "text/markdown; charset=utf-8" }
+        ]
+      },
+          { "key": "X-Robots-Tag", "value": "noindex" }
+        ]
+      }
+    ],
     "redirects": [
       {
         "source": "/docs/overview",

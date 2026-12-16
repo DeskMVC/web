@@ -2,6 +2,8 @@
 import { load } from 'cheerio'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import Markdown from 'react-markdown'
+import { canonicalAliases } from '../../site.config.mjs'
 import SiteLayout from '../layouts/SiteLayout.astro'
 import { Blog, posts } from '../views/Blog'
 import { ContributionPage } from '../views/ContributionPage'
@@ -49,8 +51,9 @@ const post = section === 'blog' ? posts.find(item => item.slug === slug) : undef
 const policy = sitePolicies.find(item => item.path === path)
 
 const indexMetadata: Record<string, [string, string]> = {
-  '/': ['Electron framework for React and TypeScript', 'Build full-stack desktop apps with DeskMVC, an open-source Electron framework with React views, TypeScript controllers, and plugins for desktop data and cloud services.'],
+  '/': ['Electron framework for React and TypeScript', 'Build full-stack desktop apps with DeskMVC, an open-source Electron MVC framework with React views, TypeScript controllers, database plugins, and cloud integrations.'],
   '/architecture': ['Architecture', 'See how DeskMVC connects routes, controllers, models, views, and the Electron application shell.'],
+  '/docs': ['DeskMVC documentation for Electron developers', 'Learn to build Electron apps with DeskMVC, from React views and TypeScript controllers to IPC, desktop UI, database integrations, and cloud services.'],
   '/docs/packages': ['Package docs', 'Browse the DeskMVC package reference, including versions, exports, commands, and READMEs.'],
   '/examples': ['Electron and React example applications', 'Run Electron examples for SQLite task lists, Markdown editors, OpenAI chat, desktop dashboards, and React layouts.'],
   '/plugins': ['Electron plugins and integrations', 'Find TypeScript examples for connecting Electron apps to databases, cloud APIs, React charts, and the local filesystem.'],
@@ -91,17 +94,19 @@ if (isDocs) {
   docsHtml = $.html()
 }
 
-const title = post?.title ?? topic?.searchTitle ?? topic?.title ?? entry?.name ?? (example && (exampleSearchTitles[example[2]] ?? example[1])) ?? integration?.title ?? plugin?.title ??
+const title = path === '/docs' ? indexMetadata[path][0] : post?.title ?? topic?.searchTitle ?? topic?.title ?? (entry && `${entry.name} API reference`) ?? (example && (exampleSearchTitles[example[2]] ?? example[1])) ?? integration?.title ?? plugin?.title ??
   policy?.title ?? indexMetadata[path]?.[0]
-const postIntro = post && load(renderToStaticMarkup(createElement('span', null, post.intro)), {}, false)
-  .text().replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*`]/g, '')
+const postIntro = post && load(renderToStaticMarkup(createElement(Markdown, { children: post.intro })), {}, false).text()
 const summary = (postIntro || entry?.description || example?.[3] || integration?.description || plugin?.description ||
-  indexMetadata[path]?.[1] || (topic ? docsIntro : '') || `Explore ${title} in the DeskMVC documentation.`)
+  indexMetadata[path]?.[1] || (topic ? docsIntro : '') ||
+  (entry && `Reference for ${entry.name} version ${entry.version}, with package documentation, available imports, and links to the source.`) || title)
   .replace(/\s+/g, ' ').trim()
 const description = summary.length > 170 ? summary.slice(0, 167).replace(/\s+\S*$/, '') + '…' : summary
-const canonicalPath = path === '/architecture' ? '/' : path === '/docs/introduction' ? '/docs' : path
+const canonicalPath = canonicalAliases.get(path) ?? path
+const article = post ? { type: 'BlogPosting' as const, date: post.date } :
+  topic || entry || plugin || example ? { type: 'TechArticle' as const } : undefined
 ---
-<SiteLayout {path} {title} {description} {canonicalPath} article={post ? { date: post.date } : undefined}>
+<SiteLayout {path} {title} {description} {canonicalPath} {article}>
   {isHome && <Home client:load />}
   {isDocs && <Fragment set:html={docsHtml} />}
   {path === '/examples' && <Examples />}

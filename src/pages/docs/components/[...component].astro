@@ -33,7 +33,7 @@ const description = component
   : 'Browse DeskMVC React components for Electron by category. Find TypeScript props, composition notes, and Workbench examples for desktop interfaces.'
 const path = component ? componentUrl(component.slug) : '/docs/components'
 ---
-<SiteLayout {path} {title} {description}>
+<SiteLayout {path} {title} {description} article={component ? { type: 'TechArticle' } : undefined}>
   <div class="home">
     <article class="site-container examples-page article-content" aria-labelledby="component-title">
       <div class="prose">

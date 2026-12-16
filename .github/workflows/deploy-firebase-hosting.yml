@@ -4,12 +4,15 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
 
 permissions:
   contents: read
 
 concurrency:
-  group: firebase-hosting-live
+  group: firebase-hosting-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -33,9 +36,17 @@ jobs:
         env:
           ASTRO_TELEMETRY_DISABLED: '1'
 
+      - name: Validate static discovery
+        run: npm run verify:discovery
+
       - name: Deploy to Firebase Hosting
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DESKMVC }}
           projectId: deskmvc
           channelId: live
+
+      - name: Verify production discovery
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: npm run verify:production

@@ -1,10 +1,11 @@
 ---
+import { markdownPath } from '../../site.config.mjs'
 import logo from '../assets/deskmvc-logo.png?url'
 import socialImage from '../assets/architecture-blueprint.webp?url'
 import { BetaNotice } from '../components/BetaNotice'
 import { SiteControls } from '../components/SiteControls'
 import { SiteFooter } from '../components/SiteChrome'
-import { source } from '../repository'
+import { siteStructuredData, type ArticleMetadata } from '../seo'
 import '../styles.css'
 import '../home.css'
 import '../components/SidePanel.css'
@@ -14,32 +15,17 @@ interface Props {
   title: string
   description: string
   canonicalPath?: string
-  article?: { date: string }
+  article?: ArticleMetadata
   noindex?: boolean
 }
 
 const { path, title, description, canonicalPath = path, article, noindex } = Astro.props
 const canonical = new URL(canonicalPath, Astro.site)
-const fullTitle = `DeskMVC · ${title}`
+const fullTitle = `${title} | DeskMVC`
 const image = new URL(socialImage, Astro.site)
-const structuredData = article ? {
-  '@context': 'https://schema.org',
-  '@type': 'BlogPosting',
-  headline: title,
-  description,
-  url: canonical.href,
-  ...(article.date && { datePublished: article.date }),
-  publisher: { '@type': 'Organization', name: 'DeskMVC', url: Astro.site!.href },
-} : path === '/' ? {
-  '@context': 'https://schema.org',
-  '@type': 'SoftwareSourceCode',
-  name: 'DeskMVC',
-  description,
-  url: canonical.href,
-  codeRepository: 'https://github.com/DeskMVC/core',
-  programmingLanguage: 'TypeScript',
-  sameAs: source,
-} : undefined
+const structuredData = !noindex && path === canonicalPath && siteStructuredData({
+  canonical, title, description, image, logo: new URL(logo, Astro.site), article,
+})
 ---
 <!doctype html>
 <html lang="en">
@@ -50,8 +36,11 @@ const structuredData = article ? {
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <>
       <link rel="canonical" href={canonical.href} />
+      <link rel="describedby" href={new URL('/llms.txt', Astro.site).href} />
+      <link rel="alternate" type="text/markdown" href={new URL(markdownPath(canonicalPath), Astro.site).href} />
       <meta property="og:site_name" content="DeskMVC" />
       <meta property="og:type" content={article ? 'article' : 'website'} />
+      <meta property="og:locale" content="en_US" />
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={description} />
       <meta property="og:url" content={canonical.href} />
@@ -59,6 +48,10 @@ const structuredData = article ? {
       <meta property="og:image:alt" content="DeskMVC application architecture diagram" />
       {article?.date && <meta property="article:published_time" content={article.date} />}
       <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:title" content={fullTitle} />
+      <meta name="twitter:description" content={description} />
+      <meta name="twitter:image" content={image.href} />
+      <meta name="twitter:image:alt" content="DeskMVC application architecture diagram" />
     </>}
     <link rel="icon" type="image/png" sizes="96x96" href={logo} />
     {structuredData && <script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />}
