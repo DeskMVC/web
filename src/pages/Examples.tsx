@@ -84,8 +84,8 @@ const screenshots: Partial<Record<Example[2], Screenshot>> = {
   },
   'chart-gallery': {
     src: chartGalleryScreenshot,
-    width: 1740,
-    height: 1170,
+    width: 2000,
+    height: 1474,
     alt: 'The Chart Gallery dashboard with four support ticket charts and a sidebar for individual charts.',
   },
   blog: {
