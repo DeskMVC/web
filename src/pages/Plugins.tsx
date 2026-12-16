@@ -24,6 +24,7 @@ const pluginMetadata: Partial<Record<string, { tags: string[]; icon?: string }>>
   'db-valkey': { icon: 'valkey.png', tags: ['In-memory', 'Key–value', 'Message queues'] },
   'firebase-admin': { icon: 'firebase.svg', tags: ['Admin SDK', 'Authentication', 'Firestore'] },
   'firebase-web': { icon: 'firebase.svg', tags: ['Web SDK', 'Authentication', 'Firestore'] },
+  openai: { tags: ['Text generation', 'Embeddings', 'Main process'] },
   github: { tags: ['REST API', 'Issues', 'Pull requests'] },
   workspace: { tags: ['Filesystem', 'Local storage', 'Main process'] },
 }
@@ -42,6 +43,7 @@ const categories = [...new Set(plugins.map(plugin => plugin.category))].sort()
 const exampleLinks: Record<string, { href: string; label: string }> = {
   'db-sqlite': { href: '/examples/todo-db-sqlite', label: 'Todo Database example' },
   workspace: { href: '/examples/notes-workspace', label: 'Notes Workspace example' },
+  openai: { href: '/examples/openai-chat', label: 'OpenAI Chat example' },
   'ui-charts': { href: '/examples/chart-gallery', label: 'Chart Gallery example' },
 }
 
