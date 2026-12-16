@@ -1,16 +1,44 @@
 import { useState } from 'react'
-import { ArrowRight, ExternalLink } from 'lucide-react'
+import { ArrowRight, CodeXml, ExternalLink } from 'lucide-react'
 import Markdown, { defaultUrlTransform } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import catalog from '../../content/plugins.json'
 import { CodeBlock } from '../components/CodeBlock'
+import { GitHubIcon } from '../components/GitHubIcon'
 import { ProjectLayout } from '../components/ProjectLayout'
 
-export const plugins = catalog.plugins
+const platformIcons = import.meta.glob<string>('../assets/plugin-icons/*.{svg,png}', {
+  eager: true, query: '?url', import: 'default',
+})
+
+const pluginMetadata: Partial<Record<string, { tags: string[]; icon?: string }>> = {
+  'db-duckdb': { icon: 'duckdb.svg', tags: ['Embedded', 'SQL', 'Analytics'] },
+  'db-mariadb': { icon: 'mariadb.svg', tags: ['Relational', 'SQL', 'Connection pool'] },
+  'db-mongodb': { icon: 'mongodb.svg', tags: ['Document database', 'NoSQL', 'BSON'] },
+  'db-mysql': { icon: 'mysql.svg', tags: ['Relational', 'SQL', 'Connection pool'] },
+  'db-oracle': { icon: 'oracle.svg', tags: ['Relational', 'PL/SQL', 'Connection pool'] },
+  'db-postgres': { icon: 'postgresql.svg', tags: ['Relational', 'SQL', 'JSONB'] },
+  'db-redis': { icon: 'redis.svg', tags: ['In-memory', 'Key–value', 'Caching'] },
+  'db-sqlite': { icon: 'sqlite.svg', tags: ['Embedded', 'SQL', 'Offline'] },
+  'db-sqlserver': { icon: 'microsoftsqlserver.svg', tags: ['Relational', 'T-SQL', 'Connection pool'] },
+  'db-valkey': { icon: 'valkey.png', tags: ['In-memory', 'Key–value', 'Message queues'] },
+  'firebase-admin': { icon: 'firebase.svg', tags: ['Admin SDK', 'Authentication', 'Firestore'] },
+  'firebase-web': { icon: 'firebase.svg', tags: ['Web SDK', 'Authentication', 'Firestore'] },
+  github: { tags: ['REST API', 'Issues', 'Pull requests'] },
+  workspace: { tags: ['Filesystem', 'Local storage', 'Main process'] },
+}
+
+export const plugins = catalog.plugins.map(plugin => {
+  const metadata = pluginMetadata[plugin.slug]
+  return {
+    ...plugin,
+    tags: metadata?.tags ?? [plugin.category],
+    icon: metadata?.icon && platformIcons[`../assets/plugin-icons/${metadata.icon}`],
+  }
+})
 type Plugin = (typeof plugins)[number]
 
 const categories = [...new Set(plugins.map(plugin => plugin.category))].sort()
-const source = `https://github.com/DeskMVC/core/tree/${catalog.revision}`
 const exampleLinks: Record<string, { href: string; label: string }> = {
   'db-sqlite': { href: '/examples/todo-db-sqlite', label: 'Todo Database example' },
   workspace: { href: '/examples/notes-workspace', label: 'Notes Workspace example' },
@@ -18,13 +46,15 @@ const exampleLinks: Record<string, { href: string; label: string }> = {
 
 function PluginDetail({ plugin }: { plugin: Plugin }) {
   const example = exampleLinks[plugin.slug]
+  const revision = plugin.revision ?? catalog.revision
+  const source = `https://github.com/DeskMVC/core/tree/${revision}`
 
   function readmeUrl(url: string, key: string) {
     const safeUrl = defaultUrlTransform(url)
     if (!safeUrl || /^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(safeUrl)) return safeUrl
     const repository = key === 'src'
-      ? `https://raw.githubusercontent.com/DeskMVC/core/${catalog.revision}`
-      : `https://github.com/DeskMVC/core/blob/${catalog.revision}`
+      ? `https://raw.githubusercontent.com/DeskMVC/core/${revision}`
+      : `https://github.com/DeskMVC/core/blob/${revision}`
     return new URL(safeUrl, `${repository}/${plugin.path}/README.md`).href
   }
 
@@ -69,36 +99,40 @@ export function Plugins({ plugin }: { plugin?: Plugin }) {
 
   const terms = query.trim().toLowerCase().split(/\s+/)
   const results = plugins.filter(item => {
-    const searchable = [item.title, item.name, item.description, item.category].join(' ').toLowerCase()
+    const searchable = [item.title, item.name, item.description, item.category, ...item.tags].join(' ').toLowerCase()
     return (!category || item.category === category) && terms.every(term => searchable.includes(term))
   })
 
   return <ProjectLayout titleId="plugins-title">
-    <div className="project-detail plugin-index">
+    <div className="plugin-index">
       <h1 id="plugins-title">Plugins</h1>
       <div className="plugin-search">
-        <label htmlFor="plugin-query">Search plugins</label>
-        <input id="plugin-query" type="search" value={query} onChange={event => setQuery(event.target.value)} />
+        <label>
+          Search plugins
+          <input type="search" value={query} onChange={event => setQuery(event.target.value)} />
+        </label>
+        <label>
+          Category
+          <select value={category} onChange={event => setCategory(event.target.value)}>
+            <option value="">All categories</option>
+            {categories.map(item => <option key={item} value={item}>{item}</option>)}
+          </select>
+        </label>
       </div>
       <p role="status">{results.length} {results.length === 1 ? 'plugin' : 'plugins'} found</p>
-    </div>
-    <aside className="project-sidebar">
-      <section className="project-sidebar-panel" aria-labelledby="plugin-categories-title">
-        <h2 id="plugin-categories-title">Categories</h2>
-        <ul className="project-sidebar-links plugin-categories">
-          <li><button type="button" aria-pressed={!category} onClick={() => setCategory('')}>All plugins</button></li>
-          {categories.map(item => <li key={item}>
-            <button type="button" aria-pressed={item === category} onClick={() => setCategory(item)}>{item}</button>
-          </li>)}
-        </ul>
-      </section>
-    </aside>
-    <div className="project-detail plugin-results">
       {results.length > 0 ? <ul className="plugin-grid">
         {results.map(item => <li key={item.slug} className="catalog-card">
           <div className="catalog-card-copy">
-            <h2>{item.title}</h2>
+            <div className="plugin-card-heading">
+              {item.icon ? <img src={item.icon} alt="" width={28} height={28} />
+                : item.slug === 'github' ? <GitHubIcon size={28} />
+                : <CodeXml size={28} aria-hidden="true" />}
+              <h2>{item.title}</h2>
+            </div>
             <p>{item.description}</p>
+            <ul className="plugin-tags" role="list" aria-label="Tags">
+              {item.tags.map(tag => <li key={tag}>{tag}</li>)}
+            </ul>
             <div className="project-actions">
               <a className="project-action primary-project-action" href={`/plugins/${item.slug}`} aria-label={`View ${item.title}`}>
                 View plugin <ArrowRight size={15} aria-hidden="true" />
