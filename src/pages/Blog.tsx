@@ -1,6 +1,5 @@
-import Markdown, { type Components } from 'react-markdown'
+import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { contributePanelId, openContributePanel } from '../components/ContributePanel'
 import { ProjectLayout } from '../components/ProjectLayout'
 
 export const posts = Object.entries(
@@ -21,19 +20,7 @@ export const posts = Object.entries(
 type Post = (typeof posts)[number]
 
 const recentPosts = posts.slice(0, 6)
-const postUrl = (post: Post) => `#/blog/${post.slug}`
-
-const blogLinks: Components = {
-  a({ node: _node, href, children, ...props }) {
-    if (href === `#${contributePanelId}`) {
-      return <a {...props} href={href} aria-haspopup="dialog" aria-controls={contributePanelId} onClick={event => {
-        event.preventDefault()
-        openContributePanel()
-      }}>{children}</a>
-    }
-    return <a {...props} href={href}>{children}</a>
-  },
-}
+const postUrl = (post: Post) => `/blog/${post.slug}`
 
 function PostList({ entries, current }: { entries: Post[]; current?: Post }) {
   return <ul className="project-sidebar-links">
@@ -50,7 +37,6 @@ function BlogIndex() {
     {latest ? <article className="blog-feature prose">
       <h2><a href={postUrl(latest)}>{latest.title}</a></h2>
       <Markdown remarkPlugins={[remarkGfm]} components={{
-        ...blogLinks,
         h2: 'h3',
         h3: 'h4',
         h4: 'h5',
@@ -67,15 +53,18 @@ function BlogIndex() {
   </>
 }
 
-export function Blog({ post, archive = false }: { post?: Post; archive?: boolean }) {
+export function Blog({ post, archive = false }: {
+  post?: Post
+  archive?: boolean
+}) {
   return <ProjectLayout titleId="blog-title">
     <div className="project-detail article-content blog-content">
       {post ? <article className="prose">
-        <a className="blog-back" href="#/blog">Back to blog</a>
+        <a className="blog-back" href="/blog">Back to blog</a>
         <h1 id="blog-title">{post.title}</h1>
-        <Markdown remarkPlugins={[remarkGfm]} components={blogLinks}>{post.body}</Markdown>
+        <Markdown remarkPlugins={[remarkGfm]}>{post.body}</Markdown>
       </article> : archive ? <>
-        <a className="blog-back" href="#/blog">Back to blog</a>
+        <a className="blog-back" href="/blog">Back to blog</a>
         <h1 id="blog-title">Blog archives</h1>
         {posts.length ? <PostList entries={posts} /> : <p>No posts yet.</p>}
       </> : <BlogIndex />}
@@ -84,7 +73,7 @@ export function Blog({ post, archive = false }: { post?: Post; archive?: boolean
       <nav className="project-sidebar-panel" aria-labelledby="blog-sidebar-title">
         <h2 id="blog-sidebar-title">Recent posts</h2>
         <PostList entries={recentPosts} current={post} />
-        <a className="project-action blog-archive-link" href="#/blog/archives" aria-current={archive ? 'page' : undefined}>View archives</a>
+        <a className="project-action blog-archive-link" href="/blog/archives" aria-current={archive ? 'page' : undefined}>View archives</a>
       </nav>
     </aside>
   </ProjectLayout>

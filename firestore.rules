@@ -1,0 +1,41 @@
+rules_version = '2';
+
+// messages/{messageId}: uid, role (user or assistant), content, createdAt
+// (server timestamp), and optional truncated (boolean). Server-written only.
+// issues/{issueId}: uid (contributor), type, title, details, page, status,
+// note, createdAt (server timestamp), and optional votes (number).
+// issues/{issueId}/votes/{uid}: direction (1 or -1) and updatedAt. Legacy votes
+// without a direction count as +1. Owner-read only.
+// communityContributions/{issueId}: public type, title, details, createdAt,
+// and vote count. Server-written only.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function ownsDocument() {
+      return request.auth != null && resource.data.uid == request.auth.uid;
+    }
+
+    match /messages/{messageId} {
+      allow get: if ownsDocument();
+      allow list: if ownsDocument() && request.query.limit <= 50;
+    }
+
+    match /issues/{issueId} {
+      // Client queries must filter uid to the caller and include a limit.
+      allow get: if ownsDocument();
+      allow list: if ownsDocument() && request.query.limit <= 50;
+
+      match /votes/{uid} {
+        allow get: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+
+    match /communityContributions/{issueId} {
+      allow get: if true;
+      allow list: if request.query.limit <= 50;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

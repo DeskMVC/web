@@ -8,6 +8,14 @@
 * { box-sizing: border-box; }
 body { margin: 0; }
 #root { display: flex; flex-direction: column; min-height: 100vh; }
+.site-shell { flex: 1; min-width: 0; }
+.site-content {
+  container: site / inline-size;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
 main { flex: 1; background: #f8f9fa; }
 a { color: #aff0cb; text-underline-offset: .2em; }
 a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }

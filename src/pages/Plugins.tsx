@@ -12,8 +12,8 @@ type Plugin = (typeof plugins)[number]
 const categories = [...new Set(plugins.map(plugin => plugin.category))].sort()
 const source = `https://github.com/DeskMVC/core/tree/${catalog.revision}`
 const exampleLinks: Record<string, { href: string; label: string }> = {
-  'db-sqlite': { href: '#/examples/todo-db-sqlite', label: 'Todo Database example' },
-  workspace: { href: '#/examples/notes-workspace', label: 'Notes Workspace example' },
+  'db-sqlite': { href: '/examples/todo-db-sqlite', label: 'Todo Database example' },
+  workspace: { href: '/examples/notes-workspace', label: 'Notes Workspace example' },
 }
 
 function PluginDetail({ plugin }: { plugin: Plugin }) {
@@ -31,7 +31,7 @@ function PluginDetail({ plugin }: { plugin: Plugin }) {
   return <ProjectLayout titleId="plugin-title">
     <div className="project-detail article-content">
       <div className="prose">
-        <a className="docs-back" href="#/plugins">All plugins</a>
+        <a className="docs-back" href="/plugins">All plugins</a>
         <h1 id="plugin-title">{plugin.title}</h1>
         <p><code>{plugin.name}</code> · {plugin.category} · {plugin.version}</p>
         {plugin.description && <p>{plugin.description}</p>}
@@ -100,7 +100,7 @@ export function Plugins({ plugin }: { plugin?: Plugin }) {
             <h2>{item.title}</h2>
             <p>{item.description}</p>
             <div className="project-actions">
-              <a className="project-action primary-project-action" href={`#/plugins/${item.slug}`} aria-label={`View ${item.title}`}>
+              <a className="project-action primary-project-action" href={`/plugins/${item.slug}`} aria-label={`View ${item.title}`}>
                 View plugin <ArrowRight size={15} aria-hidden="true" />
               </a>
             </div>

@@ -50,4 +50,4 @@ We want the community to help direct the development of DeskMVC, while our devel
 
 The framework is free. The source is open. And participation should be as simple as having something useful to contribute.
 
-**Have an idea? [Submit an issue](#contribute-panel). Help us build DeskMVC.**
+**Have an idea? [Submit an issue](/contribute). Help us build DeskMVC.**
