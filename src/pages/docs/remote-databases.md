@@ -14,6 +14,7 @@ DeskMVC provides plugins for several widely used database systems. Applications 
 | SQL Server | `@deskmvc/db-sqlserver` | Enterprise data and business systems |
 | Oracle | `@deskmvc/db-oracle` | Enterprise databases |
 | MongoDB | `@deskmvc/db-mongodb` | Document-oriented data |
+| Amazon DynamoDB | [`@deskmvc/db-dynamodb`](/plugins/db-dynamodb) | Managed key-value and document data |
 | Redis | `@deskmvc/db-redis` | Caching, messaging and shared state |
 | Valkey | `@deskmvc/db-valkey` | Caching, messaging and shared state |
 
