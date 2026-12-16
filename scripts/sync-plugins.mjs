@@ -12,7 +12,7 @@ async function fetchFile(url) {
 
 function categoryFor(slug) {
   if (slug.startsWith('db-')) return 'Databases'
-  if (slug.startsWith('firebase-')) return 'Cloud services'
+  if (slug.startsWith('firebase-') || slug === 'openai') return 'Cloud services'
   if (slug === 'workspace') return 'File storage'
   return 'Other'
 }

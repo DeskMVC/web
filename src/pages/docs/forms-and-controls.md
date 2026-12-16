@@ -98,6 +98,12 @@ For example, a database configuration form might use several different input typ
 
 Each input shares the same visual language, spacing and interactive states.
 
+## Prompt composer
+
+Use `PromptInput` for a controlled message composer. It starts at two rows, grows as text wraps or new lines are added, and scrolls once it reaches its height limit. Set `rows` to change the starting height. The optional `toolbar` slot places controls on the left, with an icon-only Send button on the right.
+
+Press Enter to send or Shift+Enter to insert a newline. The input uses its normal border while focused, and the Send icon keeps its accessible label. The [OpenAI Chat example](/examples/openai-chat) places its model and reasoning selectors in the toolbar.
+
 ## Grouping related fields
 
 Larger forms can be divided into logical sections using `FieldGroup`. Each group can have a title and its own spacing.
@@ -150,6 +156,8 @@ The library includes several components for selecting values and modifying appli
 | `Select` | Selection from a native dropdown menu. |
 | `Combobox` | Editable input with suggested values. |
 | `Slider` | Numeric selection within a defined range. |
+
+Select pickers and dropdown menus open upward when their trigger is within 50 pixels of the bottom of the window. Supply an accessible label even when a compact toolbar displays only the selected value.
 
 These components use controlled React state. Unlike the text input components, their `onChange` handlers receive the selected value directly rather than a native change event.
 

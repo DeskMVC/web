@@ -533,20 +533,19 @@ AI services can be integrated into DeskMVC applications using the same approach 
 
 Install the provider's SDK, configure the connection and encapsulate the underlying operations within a model.
 
-For example, an application can use the OpenAI SDK to generate summaries of existing documents.
+The [OpenAI plugin](/plugins/openai) exposes the official SDK from a main-process model. `connect()` reads the API key from the environment or system keychain and prompts when a key is missing.
 
 ```bash
-npm install openai
+npm install @deskmvc/openai
 ```
 
 ```ts
-import OpenAI from "openai";
-import { getSecret } from "@deskmvc/mvc/secrets";
+import { connect } from "@deskmvc/openai";
 
 export async function summarizeDocument(content: string) {
-  const client = new OpenAI({ apiKey: await getSecret("openai-api-key") });
+  const client = await connect();
   const response = await client.responses.create({
-    model: process.env.OPENAI_MODEL!,
+    model: process.env.OPENAI_TEXT_MODEL!,
     instructions: "Summarize the supplied document.",
     input: content,
   });
@@ -555,7 +554,7 @@ export async function summarizeDocument(content: string) {
 }
 ```
 
-Other AI providers can be integrated in the same way using their respective APIs and SDKs.
+The [OpenAI Chat example](/examples/openai-chat) combines the plugin with a React composer and locally saved SQLite threads.
 
 Models can combine AI services with local databases, workspace files and other external resources to implement more sophisticated processing workflows.
 
