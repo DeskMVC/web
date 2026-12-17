@@ -22,6 +22,7 @@ export function PluginDetail({ plugin }: { plugin: Plugin }) {
   const guide = integrationGuides[plugin.slug]
   const source = `https://github.com/DeskMVC/core/tree/${plugin.revision}`
   const coverage = plugin.coverage
+  const hasMeasuredCoverage = coverage && coverageMetrics.some(([key]) => coverage[key].covered > 0)
   const relatedPlugins = relatedPluginsFor(plugin)
   const installation = plugin.installation?.replace(
     /^(?:Run this from|From) your DeskMVC app directory[^\n]*\n\s*(?=```)/,
@@ -41,7 +42,7 @@ export function PluginDetail({ plugin }: { plugin: Plugin }) {
     <div className="project-detail article-content">
       <div className="prose">
         <a className="docs-back" href="/plugins">All plugins</a>
-        <h1 id="plugin-title">{guide?.title ?? plugin.title}</h1>
+        <h1 id="plugin-title">{plugin.title}</h1>
         {plugin.tags.length > 0 && <ul className="plugin-tags" role="list" aria-label="Tags">
           {plugin.tags.map(tag => <li key={tag}>{tag}</li>)}
         </ul>}
@@ -78,7 +79,7 @@ export function PluginDetail({ plugin }: { plugin: Plugin }) {
               {plugin.testsPassing} {plugin.testsPassing === 1 ? 'test' : 'tests'} passing
             </span>}
           </div>
-          {coverage && <dl className="entry-list plugin-coverage">
+          {coverage && (hasMeasuredCoverage || plugin.testsPassing > 0) ? <dl className="entry-list plugin-coverage">
             {coverageMetrics.map(([key, label]) => {
               const { covered, total, percent } = coverage[key]
               return <div key={key}>
@@ -86,7 +87,7 @@ export function PluginDetail({ plugin }: { plugin: Plugin }) {
                 <dd>{percent === null ? 'N/A' : `${percent}% (${covered}/${total})`}</dd>
               </div>
             })}
-          </dl>}
+          </dl> : <p>No test coverage recorded yet.</p>}
         </>}
         {plugin.libraries.length > 0 && <>
           <h3 id="plugin-libraries-title">Libraries</h3>

@@ -1,6 +1,7 @@
 import catalog from '../../content/plugins.json'
 import coreIndex from '../../content/plugin-index.json'
 import { findPluginBrandIcon } from './pluginBrandIcons'
+import { integrationGuides } from './pluginGuides'
 
 const platformIcons = import.meta.glob<string>('../assets/plugin-icons/*.{svg,png}', {
   eager: true, query: '?url', import: 'default',
@@ -26,6 +27,7 @@ type CoverageMetric = { covered: number; total: number; percent: number | null }
 type CorePlugin = {
   slug: string
   name: string
+  title?: string
   category: string
   description: string
   tags: string[]
@@ -84,6 +86,7 @@ export const plugins = catalog.plugins.map(plugin => {
   const entry = indexByPackage.get(plugin.name)
   return {
     ...plugin,
+    title: entry?.title?.trim() || integrationGuides[plugin.slug]?.title || plugin.title,
     status: entry ? catalogStatus(entry) : 'public' as const,
     revision: catalog.revision,
     coverage: entry?.coverage,
