@@ -5,6 +5,7 @@ import { draftEvent, draftStorageKey } from '../contributionDraft'
 import type { ChatUser } from '../firebaseAccount'
 import type { ContributionDraft } from '../firebaseChat'
 import { SiteHeader } from './SiteChrome'
+import { SignInDialog } from './SignInDialog'
 
 const ChatPanel = lazy(() => import('./ChatPanel').then(({ ChatPanel }) => ({ default: ChatPanel })))
 
@@ -93,13 +94,20 @@ export function SiteControls({ section }: { section: string }) {
           if (getComputedStyle(panel).position === 'static') panel.scrollIntoView({ block: 'start' })
         })
       }} />
+    <SignInDialog user={user} />
     {panel && chatOpened && createPortal(
       <div style={{ display: 'contents' }} onKeyDown={event => {
         if (event.key === 'Escape' && !event.defaultPrevented) closeChat()
       }}>
-        <Suspense fallback={<p role="status">Loading chat…</p>}>
-          <ChatPanel key={user?.uid} open={open} onContribute={openContribute} />
-        </Suspense>
+        {user ? <Suspense fallback={<p role="status">Loading chat…</p>}>
+          <ChatPanel key={user.uid} open={open} onContribute={openContribute} />
+        </Suspense> : open && <div className="chat-sign-in">
+          <h2>Chat with Engelbart</h2>
+          {user === undefined ? <p role="status">Loading your account…</p> : <>
+            <p>Sign in to ask the DeskMVC support agent a question.</p>
+            <button type="button" className="contributor-primary" data-open-sign-in>Sign in to chat</button>
+          </>}
+        </div>}
       </div>, panel)}
   </>
 }

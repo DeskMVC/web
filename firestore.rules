@@ -8,10 +8,47 @@ rules_version = '2';
 // without a direction count as +1. Owner-read only.
 // communityContributions/{issueId}: public type, title, details, createdAt,
 // and vote count. Server-written only.
+// contributors/{uid}: name (0–80 characters), bio (0–1600), website (empty
+// or HTTP(S), up to 300), image (thumbnail bytes, up to 128 KiB), status
+// (pending, approved, or rejected), createdAt and updatedAt (timestamps).
+// The UID is the document ID. Status and creation time are owner-immutable.
 service cloud.firestore {
   match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null &&
+        request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
     function ownsDocument() {
-      return request.auth != null && resource.data.uid == request.auth.uid;
+      return signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    function isValidContributor(profile) {
+      let fields = ['name', 'bio', 'website', 'image', 'status', 'createdAt', 'updatedAt'];
+      return profile.keys().hasAll(fields) && profile.keys().hasOnly(fields) &&
+        profile.name is string && profile.name.size() <= 80 &&
+        profile.bio is string && profile.bio.size() <= 1600 &&
+        profile.website is string && profile.website.size() <= 300 &&
+        (profile.website == '' || profile.website.matches('https?://[^\\s]+')) &&
+        profile.image is bytes && profile.image.size() <= 131072 &&
+        profile.status in ['pending', 'approved', 'rejected'] &&
+        profile.createdAt is timestamp && profile.updatedAt == request.time;
+    }
+
+    match /contributors/{uid} {
+      function ownsProfile() {
+        return signedIn() && request.auth.uid == uid;
+      }
+
+      allow get: if ownsProfile();
+      allow create: if ownsProfile() &&
+        isValidContributor(request.resource.data) &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.createdAt == request.time;
+      allow update: if ownsProfile() &&
+        isValidContributor(request.resource.data) &&
+        request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['name', 'bio', 'website', 'image', 'updatedAt']);
     }
 
     match /messages/{messageId} {
@@ -25,7 +62,7 @@ service cloud.firestore {
       allow list: if ownsDocument() && request.query.limit <= 50;
 
       match /votes/{uid} {
-        allow get: if request.auth != null && request.auth.uid == uid;
+        allow get: if signedIn() && request.auth.uid == uid;
       }
     }
 

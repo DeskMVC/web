@@ -9,28 +9,28 @@ export function AccountPopover({ user }: { user?: ChatUser | null }) {
   const trigger = useRef<HTMLButtonElement>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const name = user?.isAnonymous ? 'Guest' : user?.displayName || user?.email || (user ? 'Account' : 'Signed out')
+  const name = user?.displayName || user?.email || 'Account'
 
   async function changeSession() {
     setBusy(true)
     setError('')
     try {
-      const { signOutChatUser, signInWithGoogle } = await import('../firebaseAccount')
-      if (user) await signOutChatUser()
-      else await signInWithGoogle()
+      const { signOutChatUser } = await import('../firebaseAccount')
+      await signOutChatUser()
       panel.current?.hidePopover()
       trigger.current?.focus()
-    } catch (error) {
-      const code = (error as { code?: string } | null)?.code
-      if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
-        setError(user ? 'Couldn’t sign out. Try again.' : 'Couldn’t sign in with Google. Try again.')
-      }
+    } catch {
+      setError('Couldn’t sign out. Try again.')
     } finally {
       setBusy(false)
     }
   }
 
-  if (user === undefined) return null
+  if (!user) return <button className="site-utility site-utility-labeled account-trigger" type="button"
+    data-open-sign-in ref={trigger} aria-label="Sign in" title="Sign in">
+    <CircleUserRound size={22} aria-hidden="true" />
+    <span>Sign in</span>
+  </button>
 
   return <>
     <button className="site-utility site-utility-labeled account-trigger" type="button" ref={trigger} popoverTarget={id}
@@ -40,15 +40,15 @@ export function AccountPopover({ user }: { user?: ChatUser | null }) {
         panel.current?.style.setProperty('--account-right', `${window.innerWidth - bounds.right}px`)
       }}>
       <CircleUserRound size={22} aria-hidden="true" />
-      <span>{user ? name : 'Sign in'}</span>
+      <span>{name}</span>
     </button>
     <div className="account-popover" id={id} popover="auto" ref={panel} role="group" aria-label="Account details">
       <strong>{name}</strong>
       {user?.email && user.email !== name && <p>{user.email}</p>}
-      {user?.isAnonymous && <p>Guest chat session</p>}
+      <a className="account-action" href="/team/profile">Team profile</a>
       <button className="account-action" type="button" disabled={busy} onClick={changeSession}>
-        {user && <LogOut size={16} aria-hidden="true" />}
-        {user ? 'Sign out' : 'Sign in with Google'}
+        <LogOut size={16} aria-hidden="true" />
+        Sign out
       </button>
       {error && <p role="alert">{error}</p>}
     </div>

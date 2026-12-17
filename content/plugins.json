@@ -1,5 +1,5 @@
 {
-  "revision": "48fcb395fca9f5d228c937643c5390e3795d78cb",
+  "revision": "644ac6706b58c740fc133756b2f3ff1f1da777c8",
   "plugins": [
     {
       "slug": "db-duckdb",

@@ -62,8 +62,11 @@ export const publishCommunityContribution = onDocumentWritten(
 );
 
 export const voteContribution = onCall<unknown>(async (request) => {
-  const uid = request.auth?.uid;
-  if (!uid) throw new HttpsError("unauthenticated", "Sign in to vote.");
+  const auth = request.auth;
+  if (!auth || auth.token.firebase.sign_in_provider === "anonymous") {
+    throw new HttpsError("unauthenticated", "Sign in to vote.");
+  }
+  const {uid} = auth;
   const {id, direction} = (request.data ?? {}) as Record<string, unknown>;
   if (!isContributionId(id)) {
     throw new HttpsError("invalid-argument", "Invalid contribution ID.");

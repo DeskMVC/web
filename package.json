@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "prebuild": "npm run sync:plugin-index",
+    "prebuild": "npm run sync:plugin-index && npm run sync:team",
     "build": "npm run typecheck && astro build",
     "deploy:web": "npm run build && firebase deploy --only hosting",
     "deploy:functions": "firebase deploy --only functions",
@@ -17,6 +17,7 @@
     "sync:docs": "node scripts/sync-docs.mjs",
     "sync:plugin-index": "node scripts/sync-plugin-index.mjs",
     "sync:plugins": "node scripts/sync-plugins.mjs",
+    "sync:team": "node scripts/sync-team.mjs",
     "build:chat-context": "node scripts/build-chat-context.mjs"
   },
   "dependencies": {

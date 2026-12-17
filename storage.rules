@@ -1,10 +1,20 @@
 rules_version = '2';
 
-// Craft rules based on data in your Firestore database
-// allow write: if firestore.get(
-//    /databases/(default)/documents/users/$(request.auth.uid)).data.isAdmin;
+// Contributors store one private JPEG thumbnail at contributors/{uid}/avatar.jpg.
 service firebase.storage {
   match /b/{bucket}/o {
+    match /contributors/{uid}/avatar.jpg {
+      function ownsAvatar() {
+        return request.auth != null && request.auth.uid == uid &&
+          request.auth.token.firebase.sign_in_provider != 'anonymous';
+      }
+
+      allow get, delete: if ownsAvatar();
+      allow create, update: if ownsAvatar() &&
+        request.resource.contentType == 'image/jpeg' &&
+        request.resource.size > 0 && request.resource.size <= 131072;
+    }
+
     match /{allPaths=**} {
       allow read, write: if false;
     }

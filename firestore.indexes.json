@@ -26,5 +26,7 @@
       ]
     }
   ],
-  "fieldOverrides": []
+  "fieldOverrides": [
+    { "collectionGroup": "contributors", "fieldPath": "image", "indexes": [] }
+  ]
 }

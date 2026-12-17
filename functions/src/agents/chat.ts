@@ -17,7 +17,6 @@ import {readSharedLinks, shareLinksTool} from "../tools/share-links.js";
 import type {ChatLink} from "../tools/share-links.js";
 
 const openaiApiKey = defineSecret("OPENAI_API_KEY");
-const maxGuestTurns = 5;
 const maxHistoryMessages = 20;
 const maxMessageLength = 2000;
 const maxPageLoads = 3;
@@ -47,10 +46,10 @@ export const chat = onCall<unknown>({
   timeoutSeconds: 45,
 }, async (request) => {
   const auth = request.auth;
-  if (!auth) {
+  if (!auth || auth.token.firebase.sign_in_provider === "anonymous") {
     throw new HttpsError("unauthenticated", chatContext.signInRequired);
   }
-  const {uid, token} = auth;
+  const {uid} = auth;
   const content = readMessage(request.data);
   const clientMessageId = (request.data as {clientMessageId?: unknown})
     .clientMessageId;
@@ -80,28 +79,7 @@ export const chat = onCall<unknown>({
     ...(typeof clientMessageId === "string" &&
       /^[0-9a-f-]{36}$/.test(clientMessageId) ? {clientMessageId} : {}),
   };
-  const isGuest = token.firebase.sign_in_provider === "anonymous" &&
-    !token.firebase.identities?.["google.com"]?.length;
-  if (isGuest) {
-    const counter = db.collection("chatGuestTurns").doc(uid);
-    const savedQuestion = messages.doc();
-    await db.runTransaction(async (transaction) => {
-      const saved = await transaction.get(counter);
-      const turns = saved.exists ? saved.get("turns") as number :
-        (await transaction.get(messages.where("uid", "==", uid)
-          .where("role", "==", "user").limit(maxGuestTurns))).size;
-      if (turns >= maxGuestTurns) {
-        throw new HttpsError(
-          "resource-exhausted", chatContext.guestLimitReached,
-          {code: "guest-turn-limit"}
-        );
-      }
-      transaction.set(counter, {turns: turns + 1});
-      transaction.create(savedQuestion, question);
-    });
-  } else {
-    await messages.add(question);
-  }
+  await messages.add(question);
   let progress: DocumentReference | undefined;
   try {
     let response: OpenAI.Responses.Response;

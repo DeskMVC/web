@@ -18,6 +18,7 @@ function SiteLinks({ section }: { section?: string }) {
     <a href="/docs" aria-current={section === 'docs' ? 'location' : undefined}>Docs</a>
     <a href="/plugins" aria-current={section === 'plugins' ? 'page' : undefined}>Plugins</a>
     <a href="/examples" aria-current={section === 'examples' ? 'page' : undefined}>Examples</a>
+    <a href="/team" aria-current={section === 'team' ? 'location' : undefined}>Team</a>
     <a href="/blog" aria-current={section === 'blog' ? 'location' : undefined}>Blog</a>
   </>
 }
