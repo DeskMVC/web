@@ -34,6 +34,14 @@ The site build publishes chat reference files under `dist/chat-context/`. Chat r
 
 The `contribute` callable uses the community manager to review submissions and return a short note. Accepted submissions are saved to Firestore in `issues` with status `new` and the current page path at submission. The `publishCommunityContribution` trigger copies issues marked `approved` or `published` into the public list. The `voteContribution` callable records votes.
 
+## Contributor accounts
+
+Chat, contribution submissions, and voting require a Firebase account. The shared dialog supports Google, email and password, and passwordless email links. On the first visit to `/team/profile` after sign-in, the editor creates a private `contributors/{uid}` document with status `pending`. Contributors can edit their name, bio, website, and thumbnail. Project administrators can review profiles in Firestore.
+
+New profile photos are resized to JPEG thumbnails and stored privately in Cloud Storage at `contributors/{uid}/avatar.jpg`. The editor uses authenticated SDK downloads. The Storage bucket needs GET CORS access for the deployed site origin. Existing Firestore thumbnails still display until replaced or removed.
+
+In Firebase Authentication, enable Google, Email/Password, and Email link sign-in, disable Anonymous sign-in, and authorize the site’s domain for sign-in callbacks. Deploy the Firestore rules and Functions before releasing the account UI to Hosting.
+
 ## Deployment
 
 The [Firebase Hosting workflow](.github/workflows/deploy-firebase-hosting.yml) builds the Astro site and deploys `dist/` on pushes to `main`. Firebase Hosting serves generated HTML at each page URL and uses the generated 404 page for unknown paths.

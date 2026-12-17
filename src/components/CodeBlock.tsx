@@ -7,8 +7,9 @@ import 'prismjs/components/prism-tsx.js'
 import 'prismjs/components/prism-bash.js'
 import 'prismjs/components/prism-css.js'
 import 'prismjs/components/prism-json.js'
+import 'prismjs/components/prism-markdown.js'
 
-export type CodeLanguage = 'javascript' | 'typescript' | 'tsx' | 'bash' | 'css' | 'json' | 'plain'
+export type CodeLanguage = 'javascript' | 'typescript' | 'tsx' | 'bash' | 'css' | 'json' | 'markdown' | 'plain'
 
 type CodeBlockProps = {
   code: string

@@ -58,13 +58,14 @@ export const contribute = onCall<unknown>({
   maxInstances: 5,
   timeoutSeconds: 25,
 }, async (request) => {
-  const uid = request.auth?.uid;
-  if (!uid) {
+  const auth = request.auth;
+  if (!auth || auth.token.firebase.sign_in_provider === "anonymous") {
     throw new HttpsError(
       "unauthenticated", "Sign in to submit a contribution."
     );
   }
 
+  const {uid} = auth;
   const {submissionId, ...contribution} = readContribution(request.data);
   const db = getFirestore(getApps()[0] ?? initializeApp());
   const issue = db.collection("issues").doc(submissionId);

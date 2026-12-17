@@ -52,10 +52,9 @@ function useContributionPage(list: ListKind, revision: number | undefined) {
   return { page, setPage, loadingMore, loadError, loadMore, retry: () => setAttempt(value => value + 1) }
 }
 
-function ContributionList({ pendingRevision, onVote, focusVote }: {
+function ContributionList({ pendingRevision, onVote }: {
   pendingRevision?: number
-  onVote: (id: string, direction: VoteDirection | 0, control: VoteDirection) => Promise<ContributionVote>
-  focusVote?: { id: string; direction: VoteDirection }
+  onVote: (id: string, direction: VoteDirection | 0) => Promise<ContributionVote>
 }) {
   const pending = useContributionPage('pending', pendingRevision)
   const approved = useContributionPage('community', 0)
@@ -63,11 +62,11 @@ function ContributionList({ pendingRevision, onVote, focusVote }: {
   const [voting, setVoting] = useState<string[]>([])
 
   async function vote(id: string, control: VoteDirection, selected: VoteDirection | 0) {
-    if (voting.includes(id)) return
+    if (pendingRevision === undefined || voting.includes(id)) return
     setVoting(current => [...current, id])
     setVoteError('')
     try {
-      const result = await onVote(id, selected === control ? 0 : control, control)
+      const result = await onVote(id, selected === control ? 0 : control)
       approved.setPage(current => current && ({
         ...current,
         items: current.items.map(item => item.id === id ? { ...item, ...result } : item),
@@ -106,13 +105,13 @@ function ContributionList({ pendingRevision, onVote, focusVote }: {
             {!item.own && <button type="button" className="contribution-vote" title="Upvote"
               aria-label={`Upvote ${item.title}`} aria-pressed={item.direction === 1}
               aria-disabled={voting.includes(item.id)}
-              autoFocus={focusVote?.id === item.id && focusVote.direction === 1}
+              data-open-sign-in={pendingRevision === undefined ? '' : undefined}
               onClick={() => vote(item.id, 1, item.direction)}><ChevronUp size={17} aria-hidden="true" /></button>}
             <span aria-label={`Score: ${item.votes}`}>{item.votes}</span>
             {!item.own && <button type="button" className="contribution-vote" title="Downvote"
               aria-label={`Downvote ${item.title}`} aria-pressed={item.direction === -1}
               aria-disabled={voting.includes(item.id)}
-              autoFocus={focusVote?.id === item.id && focusVote.direction === -1}
+              data-open-sign-in={pendingRevision === undefined ? '' : undefined}
               onClick={() => vote(item.id, -1, item.direction)}><ChevronDown size={17} aria-hidden="true" /></button>}
           </div>}
         </div>
@@ -136,13 +135,9 @@ export function Contribute({ uid, draft, pluginProposalTitle, formRevision = 0, 
   onSubmitted?: () => void
 }) {
   const [pendingRevision, setPendingRevision] = useState(0)
-  const [refreshVote, setRefreshVote] = useState<{ id: string; direction: VoteDirection; revision: number }>()
-
-  async function vote(id: string, direction: VoteDirection | 0, control: VoteDirection) {
+  async function vote(id: string, direction: VoteDirection | 0) {
     const { voteContribution } = await import('../firebaseChat')
-    const result = await voteContribution(id, direction)
-    if (!uid) setRefreshVote(current => ({ id, direction: control, revision: (current?.revision ?? 0) + 1 }))
-    return result
+    return voteContribution(id, direction)
   }
 
   return <div className="home contribute-page">
@@ -169,12 +164,15 @@ export function Contribute({ uid, draft, pluginProposalTitle, formRevision = 0, 
         </section>
       </div>
       <div>
-        <ContributionForm key={`${pluginProposalTitle !== undefined}-${formRevision}`} draft={draft}
+        {uid ? <ContributionForm key={`${uid}-${pluginProposalTitle !== undefined}-${formRevision}`} draft={draft}
           pluginProposalTitle={pluginProposalTitle}
           onSubmitted={() => {
             setPendingRevision(revision => revision + 1)
             onSubmitted?.()
-          }} />
+          }} /> : <div id="contribution-form" className="contribute-form">
+          <p>Sign in to submit a contribution.</p>
+          <button className="contributor-primary" type="button" data-open-sign-in>Sign in to contribute</button>
+        </div>}
         <section className="contribute-links" aria-labelledby="contribute-links-title">
           <h2 id="contribute-links-title">Open development</h2>
           <p>
@@ -189,8 +187,7 @@ export function Contribute({ uid, draft, pluginProposalTitle, formRevision = 0, 
           </ul>
         </section>
       </div>
-      <ContributionList key={`${uid ?? ''}-${refreshVote?.revision ?? 0}`}
-        pendingRevision={uid ? pendingRevision : undefined} onVote={vote} focusVote={refreshVote} />
+      <ContributionList key={uid ?? ''} pendingRevision={uid ? pendingRevision : undefined} onVote={vote} />
     </div>
   </div>
 }

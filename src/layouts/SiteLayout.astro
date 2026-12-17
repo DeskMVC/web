@@ -65,7 +65,7 @@ const structuredData = !noindex && path === canonicalPath && siteStructuredData(
       }
     </script>}
   </head>
-  <body>
+  <body data-not-found={path === '/404' ? '' : undefined}>
     <div id="root">
       <div class="site-shell">
         <header class="site-bar site-header"><SiteControls client:load section={path.split('/')[1] ?? ''} /></header>
@@ -89,7 +89,10 @@ const structuredData = !noindex && path === canonicalPath && siteStructuredData(
       }, { capture: true })
 
       const path = location.pathname.replace(/\/+$/, '') || '/'
-      trackPageView(document.querySelector('meta[name="robots"][content="noindex"]') ? '/404' : path, document.title)
+      const emailSignIn = path === '/team/profile' && new URLSearchParams(location.search).has('oobCode')
+      if (!emailSignIn) {
+        trackPageView(document.body.hasAttribute('data-not-found') ? '/404' : path, document.title)
+      }
       if (path === '/architecture' && !location.hash) {
         const target = document.getElementById('architecture')
         target?.focus({ preventScroll: true })

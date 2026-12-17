@@ -1,5 +1,5 @@
-import { getAuth, GoogleAuthProvider, linkWithPopup, signInAnonymously, type UserCredential } from 'firebase/auth'
-import { app, signInWithGoogle } from './firebaseAccount'
+import { getAuth } from 'firebase/auth'
+import { app, requireSiteUser } from './firebaseAccount'
 import {
   collection, doc, documentId, endAt, getDoc, getDocs, getFirestore, limit, onSnapshot,
   orderBy, query, startAfter, startAt, Timestamp, where, type QueryDocumentSnapshot,
@@ -39,7 +39,7 @@ const contributionPageSize = 20
 export async function listContributions(list: 'community' | 'pending', after?: QueryDocumentSnapshot): Promise<ContributionPage> {
   const auth = getAuth(app)
   await auth.authStateReady()
-  const uid = auth.currentUser?.uid
+  const uid = auth.currentUser?.isAnonymous ? undefined : auth.currentUser?.uid
   const pending = list === 'pending'
   if (pending && !uid) return { items: [], next: null }
   const db = getFirestore(app)
@@ -75,7 +75,7 @@ export async function listContributions(list: 'community' | 'pending', after?: Q
 }
 
 export async function voteContribution(id: string, direction: VoteDirection | 0) {
-  await getSiteUser()
+  await requireSiteUser()
   const vote = httpsCallable<{ id: string; direction: VoteDirection | 0 }, ContributionVote>(
     getFunctions(app), 'voteContribution',
   )
@@ -96,24 +96,8 @@ export type ChatMessage = {
 
 export type ChatSession = {
   uid: string
-  isGuest: boolean
-  createGoogleAccount: () => Promise<void>
-  signInWithGoogle: () => Promise<void>
   listen: (receive: (messages: ChatMessage[]) => void, onError: (error: Error) => void) => () => void
   send: (message: string, clientMessageId: string) => Promise<unknown>
-}
-
-let guestSignIn: Promise<UserCredential> | undefined
-
-async function getSiteUser() {
-  const auth = getAuth(app)
-  await auth.authStateReady()
-  let user = auth.currentUser
-  if (!user) {
-    guestSignIn ??= signInAnonymously(auth).finally(() => { guestSignIn = undefined })
-    user = (await guestSignIn).user
-  }
-  return user
 }
 
 export async function submitContribution(contribution: {
@@ -124,7 +108,7 @@ export async function submitContribution(contribution: {
   page: string
   tags?: ['plugin']
 }) {
-  await getSiteUser()
+  await requireSiteUser()
   const submit = httpsCallable<typeof contribution, { id: string; note: string }>(
     getFunctions(app), 'contribute', { timeout: 30000 },
   )
@@ -132,7 +116,7 @@ export async function submitContribution(contribution: {
 }
 
 export async function connectChat(): Promise<ChatSession> {
-  const user = await getSiteUser()
+  const user = await requireSiteUser()
 
   const history = query(collection(getFirestore(app), 'messages'),
     where('uid', '==', user.uid), orderBy('createdAt', 'desc'), limit(50))
@@ -142,12 +126,6 @@ export async function connectChat(): Promise<ChatSession> {
 
   return {
     uid: user.uid,
-    isGuest: user.isAnonymous,
-    createGoogleAccount: async () => {
-      const linked = await linkWithPopup(user, new GoogleAuthProvider())
-      await linked.user.getIdToken(true)
-    },
-    signInWithGoogle,
     listen: (receive, onError) => onSnapshot(history, snapshot => {
       receive(snapshot.docs.map(doc => {
         const { role, kind, content, clientMessageId, truncated, createdAt, contributionDraft, links } = doc.data()

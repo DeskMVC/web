@@ -37,13 +37,17 @@ function Privacy() {
       for information about how OpenAI handles API data.
     </p>
     <p>
-      Firebase Authentication manages guest sessions and Google sign-in. We save chat messages and replies
+      Firebase Authentication handles sign-in with Google, passwords, and email links. We save chat messages and replies
       in Firebase so your conversation can continue, and we save accepted contributions for project follow-up.
       Resetting the chat transcript hides earlier messages from view. It does not delete them from Firebase.
     </p>
     <p>
+      If you create a contributor profile, we store the name, bio, website, and image you provide in Firestore
+      for project review. Your profile is private to you and project administrators.
+    </p>
+    <p>
       Your pending contributions are visible to you. Contributions approved for publication can appear
-      on the public Contribute page, where other visitors can vote for them.
+      on the public Contribute page, where signed-in users can vote for them.
     </p>
 
     <h2>External sites and public contributions</h2>

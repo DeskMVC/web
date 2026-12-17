@@ -114,6 +114,7 @@ export async function publishSiteIndexes(directory) {
     ['React component reference', path => path.startsWith('/docs/components/')],
     ['Plugins', path => path.startsWith('/plugins')],
     ['Examples', path => path.startsWith('/examples')],
+    ['Team', path => path.startsWith('/team')],
     ['Blog', path => path.startsWith('/blog')],
   ]
   const remaining = new Set([home, ...canonicalPages])

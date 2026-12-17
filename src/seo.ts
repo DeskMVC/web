@@ -5,6 +5,7 @@ const sectionNames: Record<string, string> = {
   '/docs/components': 'React component reference',
   '/plugins': 'Plugins',
   '/examples': 'Examples',
+  '/team': 'Team',
   '/blog': 'Blog',
 }
 

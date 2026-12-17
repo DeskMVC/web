@@ -16,6 +16,7 @@ import { pluginEntries, plugins } from '../views/pluginCatalog'
 import { PluginDetail } from '../views/PluginDetail'
 import { integrationGuides } from '../views/pluginGuides'
 import { SitePolicy, sitePolicies } from '../views/SitePolicies'
+import { AgentDetail, PersonDetail, Team, people, team } from '../views/Team'
 
 export function getStaticPaths() {
   const routes = [
@@ -29,6 +30,9 @@ export function getStaticPaths() {
     ...examples.map(([, , slug]) => `/examples/${slug}`),
     '/plugins',
     ...plugins.map(plugin => `/plugins/${plugin.slug}`),
+    '/team',
+    ...team.map(agent => `/team/${agent.id}`),
+    ...people.map(person => `/team/${person.id}`),
     '/blog',
     '/blog/archives',
     ...posts.map(post => `/blog/${post.slug}`),
@@ -50,6 +54,8 @@ const example = section === 'examples' ? examples.find(([, , id]) => id === slug
 const plugin = section === 'plugins' ? plugins.find(item => item.slug === slug) : undefined
 if (plugin?.status === 'archive') return Astro.redirect('/plugins', 301)
 const integration = plugin && integrationGuides[plugin.slug]
+const agent = section === 'team' ? team.find(item => item.id === slug) : undefined
+const person = section === 'team' ? people.find(item => item.id === slug) : undefined
 const post = section === 'blog' ? posts.find(item => item.slug === slug) : undefined
 const policy = sitePolicies.find(item => item.path === path)
 
@@ -60,6 +66,7 @@ const indexMetadata: Record<string, [string, string]> = {
   '/docs/packages': ['Package docs', 'Browse the DeskMVC package reference, including versions, exports, commands, and READMEs.'],
   '/examples': ['Electron and React example applications', 'Run Electron examples for SQLite task lists, Markdown editors, OpenAI chat, desktop dashboards, and React layouts.'],
   '/plugins': ['Electron plugins and integrations', 'Find TypeScript examples for connecting Electron apps to databases, cloud APIs, React charts, and the local filesystem.'],
+  '/team': ['Team', 'Meet the DeskMVC specialist agents and explore their roles, responsibilities, and skills.'],
   '/blog': ['Blog', 'Read the latest DeskMVC announcements and articles on Electron development and building with AI.'],
   '/blog/archives': ['Blog archives', 'Browse the complete archive of DeskMVC articles and announcements.'],
   '/contribute': ['Contribute', 'Suggest features, report bugs, and vote on community contributions to DeskMVC.'],
@@ -98,10 +105,10 @@ if (isDocs) {
 }
 
 const title = path === '/docs' ? indexMetadata[path][0] : post?.title ?? topic?.searchTitle ?? topic?.title ?? (entry && `${entry.name} API reference`) ?? (example && (exampleSearchTitles[example[2]] ?? example[1])) ?? plugin?.title ??
-  policy?.title ?? indexMetadata[path]?.[0]
+  agent?.name ?? person?.name ?? policy?.title ?? indexMetadata[path]?.[0]
 const postIntro = post && load(renderToStaticMarkup(createElement(Markdown, { children: post.intro })), {}, false).text()
-const summary = (postIntro || entry?.description || example?.[3] || integration?.description || plugin?.description ||
-  indexMetadata[path]?.[1] || (topic ? docsIntro : '') ||
+const summary = (postIntro || entry?.description || example?.[3] || integration?.description || plugin?.description || agent?.description ||
+  person?.blurb || indexMetadata[path]?.[1] || (topic ? docsIntro : '') ||
   (entry && `Reference for ${entry.name} version ${entry.version}, with package documentation, available imports, and links to the source.`) || title)
   .replace(/\s+/g, ' ').trim()
 const description = summary.length > 170 ? summary.slice(0, 167).replace(/\s+\S*$/, '') + '…' : summary
@@ -117,6 +124,9 @@ const article = post ? { type: 'BlogPosting' as const, date: post.date } :
   {example && <ExampleProject {example} />}
   {path === '/plugins' && <Plugins client:load entries={pluginEntries} />}
   {plugin && <PluginDetail {plugin} />}
+  {path === '/team' && <Team />}
+  {agent && <AgentDetail {agent} />}
+  {person && <PersonDetail {person} />}
   {section === 'blog' && <Blog {post} archive={isArchive} />}
   {path === '/contribute' && <ContributionPage client:load />}
   {policy && <SitePolicy {policy} />}

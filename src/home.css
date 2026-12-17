@@ -706,7 +706,7 @@
   .start-banner .home-button { grid-column: 3; grid-row: 2; }
 }
 
-@container navigation (max-width: 780px) {
+@container navigation (max-width: 860px) {
   .site-bar-inner { flex-wrap: wrap; padding-block: .25rem .5rem; gap: .25rem .5rem; }
   .site-header nav { order: 1; width: 100%; gap: .35rem .45rem; font-size: .9rem; }
   .site-header .site-brand { font-size: 1.12rem; }

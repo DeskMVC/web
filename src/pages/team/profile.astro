@@ -1,0 +1,7 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro'
+import { ContributorProfilePage } from '../../views/ContributorProfilePage'
+---
+<SiteLayout path="/team/profile" title="Team profile" description="Edit your DeskMVC contributor profile." noindex>
+  <ContributorProfilePage client:load />
+</SiteLayout>

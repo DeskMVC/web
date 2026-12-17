@@ -1,5 +1,5 @@
 import { ArrowUp, RotateCcw } from 'lucide-react'
-import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react'
+import { Fragment, useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { trackEvent } from '../analytics'
 import logo from '../assets/deskmvc-logo.png?url'
 import type { ChatCursor, ChatMessage, ChatSession, ContributionDraft } from '../firebaseChat'
@@ -7,8 +7,7 @@ import { DocsMarkdown } from './DocsMarkdown'
 import './ChatPanel.css'
 
 const cursorKey = (uid: string) => `deskmvc.chat.cursor.${uid}`
-const maxGuestTurns = 5
-const agentName = 'DeskMVC Knowledge Agent'
+const agentName = 'Engelbart'
 const messageTime = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' })
 
 function readCursor(uid: string): ChatCursor | undefined {
@@ -53,11 +52,6 @@ export function ChatPanel({ open, onContribute }: {
   const [sending, setSending] = useState(false)
   const [connectionError, setConnectionError] = useState(false)
   const [sendError, setSendError] = useState('')
-  const [limitedGuest, setLimitedGuest] = useState<string>()
-  const [googleBusy, setGoogleBusy] = useState(false)
-  const [googleError, setGoogleError] = useState('')
-  const [existingAccount, setExistingAccount] = useState(false)
-
   useEffect(() => {
     if (!open) return
 
@@ -114,33 +108,6 @@ export function ChatPanel({ open, onContribute }: {
   const empty = displayedMessages.length === 0 && !sending
   const reading = visibleMessages[visibleMessages.length - 1]?.kind === 'progress'
   const lastVisible = visibleMessages[visibleMessages.length - 1]?.cursor
-  const guestLimitReached = session?.isGuest && (limitedGuest === session.uid ||
-    messages.filter(message => message.role === 'user').length + pending.length >= maxGuestTurns)
-
-  async function continueWithGoogle() {
-    if (!session?.isGuest || googleBusy || (existingAccount && sending)) return
-    setGoogleBusy(true)
-    setGoogleError('')
-    try {
-      if (existingAccount) await session.signInWithGoogle()
-      else await session.createGoogleAccount()
-      setExistingAccount(false)
-      setSession(undefined)
-      setAttempt(value => value + 1)
-    } catch (error) {
-      const code = (error as { code?: string } | null)?.code
-      if (code === 'auth/credential-already-in-use') {
-        setExistingAccount(true)
-        setGoogleError('That Google account already has a DeskMVC account. Signing in will open its chat history.')
-      } else if (code === 'auth/popup-blocked') {
-        setGoogleError('Allow pop-ups for this site, then try again.')
-      } else if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
-        setGoogleError('Google sign-in couldn’t finish. Try again.')
-      }
-    } finally {
-      setGoogleBusy(false)
-    }
-  }
 
   function resetTranscript() {
     if (!session || !lastVisible || sending || pending.length) return
@@ -155,10 +122,10 @@ export function ChatPanel({ open, onContribute }: {
     prompt.current?.focus()
   }
 
-  async function send(event: FormEvent<HTMLFormElement>) {
+  async function send(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     const message = draft.trim()
-    if (!session || !message || sending || googleBusy || guestLimitReached) return
+    if (!session || !message || sending) return
 
     const id = crypto.randomUUID()
     setThread(current => ({
@@ -171,17 +138,13 @@ export function ChatPanel({ open, onContribute }: {
     trackEvent('chat_message_submitted')
     try {
       await session.send(message, id)
-    } catch (error) {
+    } catch {
       setThread(current => ({
         ...current,
         pending: current.pending.filter(message => message.id !== id),
       }))
       setDraft(current => current || message)
-      if ((error as { details?: { code?: string } } | null)?.details?.code === 'guest-turn-limit') {
-        setLimitedGuest(session.uid)
-      } else {
-        setSendError('Chat couldn’t reply. Try again in a moment.')
-      }
+      setSendError('Chat couldn’t reply. Try again in a moment.')
     } finally {
       setSending(false)
     }
@@ -199,8 +162,8 @@ export function ChatPanel({ open, onContribute }: {
           <img src={logo} alt="" width={28} height={28} />
           <span>{agentName}</span>
         </div>
-        <h2>Ask us anything about DeskMVC</h2>
-        <p>We can help you get started, choose a plugin, or build your first desktop app.</p>
+        <h2>I'm Engelbart, the DeskMVC support agent.</h2>
+        <p>What would you like to build?</p>
       </div>}
       <div className="chat-transcript" ref={transcript} role="log" aria-label="Chat messages" hidden={empty}>
         {displayedMessages.map(message => {
@@ -232,16 +195,6 @@ export function ChatPanel({ open, onContribute }: {
         {!empty && connectionStatus}
         {sending && !reading && <p className="chat-status">Waiting for a reply…</p>}
       </div>
-      {guestLimitReached && <section className="chat-account-prompt" aria-labelledby="chat-account-title">
-        <h3 id="chat-account-title">Create a free contributor account to continue using our chat.</h3>
-        {googleError && <p className="chat-account-error" role="alert">{googleError}</p>}
-        <div className="chat-account-actions">
-          <button className="chat-account-primary" type="button"
-            disabled={googleBusy || (existingAccount && sending)} onClick={continueWithGoogle}>
-            {googleBusy ? 'Connecting…' : existingAccount ? 'Sign in with Google' : 'Continue with Google'}
-          </button>
-        </div>
-      </section>}
       {!empty && errorMessage}
       <form className="chat-compose" onSubmit={send}>
         {!empty && <button className="chat-icon-button" type="button" aria-label="Reset transcript" title="Reset transcript"
@@ -250,7 +203,7 @@ export function ChatPanel({ open, onContribute }: {
         </button>}
         <div className="chat-prompt">
           <textarea ref={prompt} aria-label="Your question" placeholder="Type your question…" maxLength={2000}
-            rows={2} value={draft} disabled={guestLimitReached} onChange={event => setDraft(event.target.value)}
+            rows={2} value={draft} onChange={event => setDraft(event.target.value)}
             onKeyDown={event => {
               if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
                 event.preventDefault()
@@ -258,7 +211,7 @@ export function ChatPanel({ open, onContribute }: {
               }
             }} />
           <button className="chat-icon-button" type="submit" aria-label="Send question" title="Send question"
-            disabled={!session || sending || googleBusy || guestLimitReached || !draft.trim()}>
+            disabled={!session || sending || !draft.trim()}>
             <ArrowUp size={19} aria-hidden="true" />
           </button>
         </div>

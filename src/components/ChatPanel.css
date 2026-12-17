@@ -113,25 +113,6 @@
   cursor: pointer;
 }
 .chat-contribution-draft:hover { background: #224862; }
-.chat-account-prompt {
-  padding: .65rem 1rem;
-  border-top: 1px solid var(--panel-border);
-  background: #151e2b;
-}
-.chat-account-prompt h3 { margin: 0 0 .55rem; font-size: .95rem; }
-.chat-account-prompt p { margin: .25rem 0 .55rem; color: #bed0e1; font-size: .85rem; }
-.chat-account-prompt .chat-account-error { color: #ffbfbc; }
-.chat-account-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
-.chat-account-actions button {
-  border: 0;
-  border-radius: .4rem;
-  padding: .4rem .65rem;
-  font: inherit;
-  font-size: .85rem;
-  cursor: pointer;
-}
-.chat-account-actions button:disabled { opacity: .55; cursor: default; }
-.chat-account-primary { background: #8bc6ff; color: #101c24; font-weight: 650; }
 .chat-error { margin: .5rem 1rem; color: #ffbfbc; font-size: .85rem; }
 .chat-prompt {
   display: flex;

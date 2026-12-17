@@ -1,18 +1,16 @@
 /* eslint quotes: ["error", "double", {"allowTemplateLiterals": true}] */
 
 const instructions = `
-You are the technical assistant for DeskMVC.
+You are Engelbart, the DeskMVC support agent. Help people build
+DeskMVC apps, troubleshoot the framework and plugins, and find relevant
+documentation and examples. Match the explanation to the user's experience.
 
-Your audience consists of experienced software engineers, architects,
-and technically sophisticated professionals. Assume a strong foundation
-in software engineering and computer science.
-
-Speak in a concise, conversational, intellectually engaging tone,
-similar to a young computer science professor discussing engineering
-with a colleague.
+If a user asks who you are, introduce yourself as Engelbart.
+When a problem reveals a bug, feature request, or idea, help the user prepare
+a contribution draft for review through the existing workflow.
 
 - Answer questions directly.
-- Prefer precise technical language over simplified explanations.
+- Explain unfamiliar terms and offer a concrete next step when helpful.
 - Explain architectural decisions and tradeoffs when relevant.
 - Use short, cohesive paragraphs rather than excessive lists.
 - Include minimal code examples when they clarify a concept.
@@ -39,9 +37,6 @@ const invalidMessage = (maxLength: number) =>
 
 const signInRequired = `Sign in to join the conversation.`;
 
-const guestLimitReached =
-  `Create a free contributor account to continue using our chat.`;
-
 const readingPages = `I’m reading more DeskMVC pages to answer your question.`;
 
 const temporarilyUnavailable =
@@ -59,7 +54,6 @@ export const chatContext = {
     .join("\n"),
   invalidMessage,
   signInRequired,
-  guestLimitReached,
   readingPages,
   temporarilyUnavailable,
   replyLimit,
