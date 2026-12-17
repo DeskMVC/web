@@ -19,6 +19,7 @@ body { margin: 0; }
 main { flex: 1; background: #f8f9fa; }
 a { color: #aff0cb; text-underline-offset: .2em; }
 a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+:root[data-pointer-focus] :focus { outline: none; }
 .link-list { padding: 0; list-style: none; }
 .link-list li { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-top: 1px solid #334640; }
 .link-list span { color: #bdcdc5; }
@@ -29,8 +30,8 @@ a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 .prose table { display: block; border-collapse: collapse; }
 .prose th, .prose td { padding: .5rem .75rem; border: 1px solid #334640; }
 .prose img { max-width: 100%; height: auto; }
-.entry-list div { display: flex; flex-wrap: wrap; gap: .25rem 1rem; border-top: 1px solid #334640; padding: .5rem 0; }
-.entry-list dd { margin: 0; color: #bdcdc5; }
+.entry-list div { display: flex; flex-wrap: wrap; gap: .25rem 1rem; border-top: 1px solid #d2dae0; padding: .5rem 0; }
+.entry-list dd { margin: 0; }
 
 .blog-back { display: inline-block; margin-bottom: 1rem; }
 .blog-feature > h2 a, .blog-previous h3 a { color: inherit; text-decoration: none; }

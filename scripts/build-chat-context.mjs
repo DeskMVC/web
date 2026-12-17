@@ -6,6 +6,7 @@ import { load } from 'cheerio'
 import TurndownService from 'turndown'
 import { gfm } from 'turndown-plugin-gfm'
 import { markdownPath, siteOrigin } from '../site.config.mjs'
+import { guidesSnapshot, indexSnapshot } from './plugin-guides.mjs'
 
 const markdownOptions = { headingStyle: 'atx', codeBlockStyle: 'fenced' }
 const markdown = new TurndownService(markdownOptions).use(gfm)
@@ -44,6 +45,32 @@ function pageText($, main) {
 
 const quoteXml = value => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const quoteMarkdown = value => value.replace(/[\\\[\]]/g, '\\$&')
+
+async function publishPluginContext(output, paths) {
+  const [index, { plugins }] = await Promise.all([indexSnapshot, guidesSnapshot]
+    .map(async file => JSON.parse(await readFile(file, 'utf8'))))
+  const byPackage = new Map(index.map(entry => [entry.package ?? `@deskmvc/${entry.slug}`, entry]))
+  const entries = plugins.flatMap(plugin => {
+    const path = `/plugins/${plugin.slug}`
+    if (!paths.has(path)) return []
+    const entry = byPackage.get(plugin.name)
+    return [{
+      path,
+      slug: entry?.slug ?? plugin.slug,
+      name: entry?.name ?? plugin.title,
+      packageName: plugin.name,
+      version: plugin.version,
+      description: entry?.description ?? plugin.description,
+      category: entry?.category ?? plugin.category,
+      status: entry?.status ?? 'public',
+      tags: entry?.tags ?? [],
+      libraries: entry?.libraries ?? [],
+      testCount: entry?.testCount,
+      coverage: entry?.coverage,
+    }]
+  })
+  await writeFile(join(output, 'plugins.json'), JSON.stringify(entries, null, 2) + '\n')
+}
 
 export async function publishSiteIndexes(directory) {
   const root = fileURLToPath(directory)
@@ -125,6 +152,7 @@ export async function publishSiteIndexes(directory) {
     return { path, title, description, file }
   }))
   await writeFile(join(output, 'sitemap.json'), JSON.stringify(sitemap, null, 2) + '\n')
+  await publishPluginContext(output, new Set(sitemap.map(page => page.path)))
   return sitemap.length
 }
 

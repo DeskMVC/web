@@ -67,11 +67,6 @@
         "source": "/LICENSE",
         "destination": "/license.txt",
         "type": 301
-      },
-      {
-        "source": "/plugins/db-dynamodb",
-        "destination": "/docs/dynamodb-with-electron",
-        "type": 301
       }
     ]
   },

@@ -23,6 +23,7 @@ export type Contribution = {
   type: ContributionDraft['type']
   title: string
   details: string
+  tags?: ['plugin']
   own: boolean
   votes: number
   direction: VoteDirection | 0
@@ -62,11 +63,13 @@ export async function listContributions(list: 'community' | 'pending', after?: Q
   }
 
   const items = await Promise.all(rows.map(async row => {
-    const { type, title, details, votes } = row.data()
+    const { type, title, details, tags, votes } = row.data()
     const own = ownedIds.has(row.id)
     const vote = !pending && uid && !own ? await getDoc(doc(issues, row.id, 'votes', uid)) : undefined
     const direction: VoteDirection | 0 = !vote?.exists() ? 0 : vote.get('direction') === -1 ? -1 : 1
-    return { id: row.id, type, title, details: details ?? '', own, votes: votes ?? 0, direction }
+    const contribution: Contribution = { id: row.id, type, title, details: details ?? '', own, votes: votes ?? 0, direction }
+    if (Array.isArray(tags) && tags.includes('plugin')) contribution.tags = ['plugin']
+    return contribution
   }))
   return { items, next: snapshot.size > contributionPageSize ? rows[rows.length - 1] : null }
 }
@@ -119,6 +122,7 @@ export async function submitContribution(contribution: {
   title: string
   details: string
   page: string
+  tags?: ['plugin']
 }) {
   await getSiteUser()
   const submit = httpsCallable<typeof contribution, { id: string; note: string }>(

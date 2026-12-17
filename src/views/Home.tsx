@@ -2,7 +2,7 @@ import {
   ArrowRight, Braces, Check, CodeXml, Command, Copy, Database, ExternalLink,
   FileCode, Folder, Layers, List, Monitor, Palette, PanelsTopLeft, Table2, Terminal,
 } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import Markdown from 'react-markdown'
 import { CodeBlock } from '../components/CodeBlock'
 import { source } from '../repository'
@@ -130,7 +130,7 @@ function StartBanner() {
   </section>
 }
 
-export function Home() {
+export function Home({ children }: { children?: ReactNode }) {
   const featuredPost = posts[0]
 
   return <div className="home landing">
@@ -160,31 +160,7 @@ export function Home() {
         </li>)}
       </ul>
 
-      <section id="architecture" className="landing-section landing-architecture" aria-labelledby="architecture-title" tabIndex={-1}>
-        <div className="landing-heading">
-          <h2 id="architecture-title">Electron application architecture</h2>
-          <p>A TypeScript controller sends data with <code>res.send()</code>. DeskMVC delivers it over <a href="/docs/electron-ipc">Electron IPC</a> as props to the React view.</p>
-        </div>
-        <div className="controller-flow">
-          <figure>
-            <figcaption><FileCode aria-hidden="true" /><div><strong>Controller</strong><code>index.controller.ts</code></div></figcaption>
-            <CodeBlock code={controllerCode} language="typescript" />
-            <ArrowRight className="flow-arrow" aria-hidden="true" />
-          </figure>
-          <figure>
-            <figcaption><CodeXml aria-hidden="true" /><div><strong>View (React)</strong><code>index.tsx</code></div></figcaption>
-            <CodeBlock code={viewCode} language="tsx" />
-            <ArrowRight className="flow-arrow" aria-hidden="true" />
-          </figure>
-          <figure>
-            <figcaption><Monitor aria-hidden="true" /><div><strong>The result</strong><span>Running in Electron</span></div></figcaption>
-            <div className="flow-result">
-              <img src={greeting} alt="The Greeting desktop application displaying Hello, DeskMVC!" width={1536} height={1024} loading="lazy" />
-            </div>
-          </figure>
-        </div>
-        <a className="landing-link" href="/examples/greeting">Explore the Greeting example <ArrowRight size={17} aria-hidden="true" /></a>
-      </section>
+      {children}
     </div>
 
     <section className="landing-section landing-dark ui-showcase" aria-labelledby="ui-title">
@@ -211,6 +187,32 @@ export function Home() {
           </div>
         </div>
       </div>
+    </section>
+
+    <section id="architecture" className="site-container landing-section landing-architecture" aria-labelledby="architecture-title" tabIndex={-1}>
+      <div className="landing-heading">
+        <h2 id="architecture-title">Electron application architecture</h2>
+        <p>A TypeScript controller sends data with <code>res.send()</code>. DeskMVC delivers it over <a href="/docs/electron-ipc">Electron IPC</a> as props to the React view.</p>
+      </div>
+      <div className="controller-flow">
+        <figure>
+          <figcaption><FileCode aria-hidden="true" /><div><strong>Controller</strong><code>index.controller.ts</code></div></figcaption>
+          <CodeBlock code={controllerCode} language="typescript" />
+          <ArrowRight className="flow-arrow" aria-hidden="true" />
+        </figure>
+        <figure>
+          <figcaption><CodeXml aria-hidden="true" /><div><strong>View (React)</strong><code>index.tsx</code></div></figcaption>
+          <CodeBlock code={viewCode} language="tsx" />
+          <ArrowRight className="flow-arrow" aria-hidden="true" />
+        </figure>
+        <figure>
+          <figcaption><Monitor aria-hidden="true" /><div><strong>The result</strong><span>Running in Electron</span></div></figcaption>
+          <div className="flow-result">
+            <img src={greeting} alt="The Greeting desktop application displaying Hello, DeskMVC!" width={1536} height={1024} loading="lazy" />
+          </div>
+        </figure>
+      </div>
+      <a className="landing-link" href="/examples/greeting">Explore the Greeting example <ArrowRight size={17} aria-hidden="true" /></a>
     </section>
 
     <section id="examples" className="site-container landing-section" aria-labelledby="examples-title" tabIndex={-1}>

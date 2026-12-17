@@ -1,0 +1,160 @@
+---
+import { ArrowRight, ChevronLeft, ChevronRight, Plug } from 'lucide-react'
+import { PluginIcon } from './PluginIcon'
+import { pluginEntries } from '../views/pluginCatalog'
+
+const featuredPlugins = pluginEntries.filter(plugin => plugin.featured)
+  .sort((left, right) => Number(right.slug === 'openai') - Number(left.slug === 'openai'))
+  .slice(0, 12)
+const moreCount = pluginEntries.length - featuredPlugins.length
+---
+
+<section class="landing-section home-integrations" aria-labelledby="home-integrations-title">
+  <div class="landing-heading">
+    <div class="landing-heading-row">
+      <h2 id="home-integrations-title">Trusted integrations</h2>
+      <a class="landing-link" href="/plugins">Browse all plugins <ArrowRight size={17} aria-hidden="true" /></a>
+    </div>
+    <p>Connect your DeskMVC app to the databases, cloud services, and file formats you already use. Open a plugin for setup instructions, examples, and its release status.</p>
+  </div>
+
+  <div class="integration-strip">
+    <button class="integration-arrow" type="button" id="featured-plugins-back"
+      aria-label="Scroll featured plugins left" aria-controls="featured-plugins" hidden>
+      <ChevronLeft size={20} aria-hidden="true" />
+    </button>
+    <ul class="integration-icons" id="featured-plugins" role="list" aria-label="Featured DeskMVC plugins">
+      {featuredPlugins.map(plugin => (
+        <li>
+          <a href={`/plugins/${plugin.guideSlug}`}>
+            <PluginIcon slug={plugin.slug} icon={plugin.icon} size={34} loading="lazy" />
+            <span>{plugin.title}</span>
+          </a>
+        </li>
+      ))}
+      {moreCount > 0 && <li>
+        <a href="/plugins" aria-label={`Browse ${moreCount} more plugins`}>
+          <Plug size={34} aria-hidden="true" />
+          <span>+ {moreCount} more</span>
+        </a>
+      </li>}
+    </ul>
+    <button class="integration-arrow" type="button" id="featured-plugins-forward"
+      aria-label="Scroll featured plugins right" aria-controls="featured-plugins" hidden>
+      <ChevronRight size={20} aria-hidden="true" />
+    </button>
+  </div>
+</section>
+
+<script>
+  const row = document.getElementById('featured-plugins')
+  const back = document.querySelector<HTMLButtonElement>('#featured-plugins-back')
+  const forward = document.querySelector<HTMLButtonElement>('#featured-plugins-forward')
+
+  if (row && back && forward) {
+    function scroll(direction: number) {
+      row?.scrollBy({ left: (row.clientWidth * .8) * direction })
+    }
+
+    function updateArrows() {
+      if (!row || !back || !forward) return
+      const maxScroll = row.scrollWidth - row.clientWidth
+      back.hidden = forward.hidden = maxScroll <= 1
+      back.disabled = row.scrollLeft <= 1
+      forward.disabled = row.scrollLeft >= maxScroll - 1
+    }
+
+    back.addEventListener('click', () => scroll(-1))
+    forward.addEventListener('click', () => scroll(1))
+    row.addEventListener('scroll', updateArrows, { passive: true })
+    new ResizeObserver(updateArrows).observe(row)
+    updateArrows()
+  }
+</script>
+
+<style>
+  .home-integrations {
+    border-block-start: 1px solid #deebf5;
+  }
+
+  .integration-strip {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr) 2rem;
+    align-items: center;
+    gap: .2rem;
+    margin-top: 1.5rem;
+  }
+
+  .integration-arrow {
+    display: grid;
+    place-items: center;
+    height: 2.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: .4rem;
+    background: transparent;
+    color: #29465c;
+    cursor: pointer;
+  }
+
+  .integration-arrow[hidden] { visibility: hidden; }
+  .integration-arrow:disabled { opacity: .35; cursor: default; }
+  .integration-arrow:hover:not(:disabled) { background: #e0ecf8; }
+
+  .integration-icons {
+    display: flex;
+    gap: clamp(.35rem, 1.2vw, .85rem);
+    margin: 0;
+    padding: .35rem 0;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    list-style: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .integration-icons { scroll-behavior: auto; }
+  }
+
+  .integration-icons li {
+    flex: 1 0 max(5rem, 12%);
+  }
+
+  .integration-icons a {
+    display: grid;
+    min-height: 2.75rem;
+    place-items: center;
+    gap: .35rem;
+    padding: .25rem;
+    border-radius: .45rem;
+    color: #29465c;
+    text-decoration: none;
+  }
+
+  .integration-icons span {
+    font-size: .6875rem;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  .integration-icons a:hover {
+    background: #e0ecf8;
+  }
+
+  .integration-icons a:focus-visible {
+    outline: 2px solid var(--landing-blue);
+    outline-offset: -2px;
+  }
+
+  .integration-icons :global(img),
+  .integration-icons :global(svg) {
+    display: block;
+    object-fit: contain;
+    filter: grayscale(1);
+    opacity: .65;
+  }
+
+  .integration-icons a:hover :global(img),
+  .integration-icons a:hover :global(svg) {
+    opacity: .9;
+  }
+</style>

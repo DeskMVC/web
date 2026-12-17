@@ -1,56 +1,32 @@
 import { useState } from 'react'
-import { ArrowRight, CodeXml } from 'lucide-react'
-import catalog from '../../content/plugins.json'
-import { GitHubIcon } from '../components/GitHubIcon'
+import { PluginIcon } from '../components/PluginIcon'
 import { ProjectLayout } from '../components/ProjectLayout'
+import type { CatalogEntry, CatalogStatus } from './pluginCatalog'
 
-const platformIcons = import.meta.glob<string>('../assets/plugin-icons/*.{svg,png}', {
-  eager: true, query: '?url', import: 'default',
-})
+const columns = [
+  ['public', 'Public', 'Ready for our first release.'],
+  ['testing', 'Testing', 'Testing queue clear.'],
+  ['development', 'Development', 'Backlog clear.'],
+  ['proposed', 'Proposed', 'No pending plugins.'],
+] as const satisfies ReadonlyArray<readonly [CatalogStatus, string, string]>
 
-const pluginMetadata: Partial<Record<string, { tags: string[]; icon?: string }>> = {
-  'db-duckdb': { icon: 'duckdb.svg', tags: ['Embedded', 'SQL', 'Analytics'] },
-  'db-mariadb': { icon: 'mariadb.svg', tags: ['Relational', 'SQL', 'Connection pool'] },
-  'db-mongodb': { icon: 'mongodb.svg', tags: ['Document database', 'NoSQL', 'BSON'] },
-  'db-mysql': { icon: 'mysql.svg', tags: ['Relational', 'SQL', 'Connection pool'] },
-  'db-oracle': { icon: 'oracle.svg', tags: ['Relational', 'PL/SQL', 'Connection pool'] },
-  'db-postgres': { icon: 'postgresql.svg', tags: ['Relational', 'SQL', 'JSONB'] },
-  'db-redis': { icon: 'redis.svg', tags: ['In-memory', 'Key–value', 'Caching'] },
-  'db-sqlite': { icon: 'sqlite.svg', tags: ['Embedded', 'SQL', 'Offline'] },
-  'db-sqlserver': { icon: 'microsoftsqlserver.svg', tags: ['Relational', 'T-SQL', 'Connection pool'] },
-  'db-valkey': { icon: 'valkey.png', tags: ['In-memory', 'Key–value', 'Message queues'] },
-  'firebase-admin': { icon: 'firebase.svg', tags: ['Admin SDK', 'Authentication', 'Firestore'] },
-  'firebase-web': { icon: 'firebase.svg', tags: ['Web SDK', 'Authentication', 'Firestore'] },
-  openai: { tags: ['Text generation', 'Embeddings', 'Main process'] },
-  github: { tags: ['REST API', 'Issues', 'Pull requests'] },
-  workspace: { tags: ['Filesystem', 'Local storage', 'Main process'] },
-}
-
-export const plugins = catalog.plugins.map(plugin => {
-  const metadata = pluginMetadata[plugin.slug]
-  return {
-    ...plugin,
-    tags: metadata?.tags ?? [plugin.category],
-    icon: metadata?.icon && platformIcons[`../assets/plugin-icons/${metadata.icon}`],
-  }
-})
-export type Plugin = (typeof plugins)[number]
-
-const categories = [...new Set(plugins.map(plugin => plugin.category))].sort()
-export function Plugins() {
+export function Plugins({ entries }: { entries: CatalogEntry[] }) {
+  const categories = [...new Set(entries.map(plugin => plugin.category))].sort()
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('')
-
   const terms = query.trim().toLowerCase().split(/\s+/)
-  const results = plugins.filter(item => {
-    const searchable = [item.title, item.name, item.description, item.category, ...item.tags].join(' ').toLowerCase()
+  const results = entries.filter(item => {
+    const searchable = [
+      item.title, item.slug, item.guideSlug, item.packageName, item.description, item.category,
+      ...item.tags, ...item.libraries,
+    ].join(' ').toLowerCase()
     return (!category || item.category === category) && terms.every(term => searchable.includes(term))
   })
 
   return <ProjectLayout titleId="plugins-title">
     <div className="plugin-index">
       <h1 id="plugins-title">Electron plugins and integrations</h1>
-      <p>Connect a desktop app to <a href="/docs/local-databases">local databases</a>, <a href="/docs/remote-databases">remote databases</a>, <a href="/docs/cloud-services">cloud services</a>, and the <a href="/docs/working-with-files">local filesystem</a>. Each plugin guide includes setup and a TypeScript example.</p>
+      <p>Connect a desktop app to <a href="/docs/local-databases">local databases</a>, <a href="/docs/remote-databases">remote databases</a>, <a href="/docs/cloud-services">cloud services</a>, and the <a href="/docs/working-with-files">local filesystem</a>. Search by technology, library, or use case. Entries with guides include setup and examples.</p>
       <div className="plugin-search">
         <label>
           Search plugins
@@ -64,28 +40,41 @@ export function Plugins() {
           </select>
         </label>
       </div>
-      <p role="status">{results.length} {results.length === 1 ? 'plugin' : 'plugins'} found</p>
-      {results.length > 0 ? <ul className="plugin-grid">
-        {results.map(item => <li key={item.slug} className="catalog-card">
-          <div className="catalog-card-copy">
-            <div className="plugin-card-heading">
-              {item.icon ? <img src={item.icon} alt="" width={28} height={28} />
-                : item.slug === 'github' ? <GitHubIcon size={28} />
-                : <CodeXml size={28} aria-hidden="true" />}
-              <h2>{item.title}</h2>
+      <div className="plugin-board" role="region" aria-label="Plugins by status" tabIndex={0}>
+        {columns.map(([status, label, emptyText]) => {
+          const items = results.filter(item => item.status === status)
+          return <section key={status} className="plugin-column" data-status={status} aria-labelledby={`plugin-column-${status}`}>
+            <header className="plugin-column-heading">
+              <h2 id={`plugin-column-${status}`}>{label}</h2>
+              <span aria-label={`${items.length} plugins`}>{items.length}</span>
+            </header>
+            <div className="plugin-column-body" role="region" aria-label={`${label} plugins`} tabIndex={items.length ? 0 : undefined}>
+              {status === 'proposed' && <form className="plugin-proposal" action="/contribute#contribution-form" method="get">
+                <input name="tag" type="hidden" value="plugin" />
+                <textarea name="title" rows={4} maxLength={100} required aria-label="Plugin proposal"
+                  placeholder="What would you like to add to DeskMVC" />
+                <button className="project-action primary-project-action" type="submit">Propose new plugin</button>
+              </form>}
+              {items.length ? <ul className="plugin-grid">
+                {items.map(item => <li key={item.slug} className="catalog-card">
+                  <div className="catalog-card-copy">
+                    <div className="plugin-card-heading">
+                      <PluginIcon slug={item.slug} icon={item.icon} size={28} />
+                      <h3>{item.title}</h3>
+                      <a className="plugin-detail-action" href={`/plugins/${item.guideSlug}`} aria-label={`Details for ${item.title}`}>Details</a>
+                    </div>
+                    <p>{item.description}</p>
+                    <ul className="plugin-tags" role="list" aria-label="Tags">
+                      {item.tags.map(tag => <li key={tag}>{tag}</li>)}
+                    </ul>
+                  </div>
+                </li>)}
+              </ul> : <p className="plugin-column-empty">{query.trim() || category ? 'No matches.' : emptyText}</p>}
             </div>
-            <p>{item.description}</p>
-            <ul className="plugin-tags" role="list" aria-label="Tags">
-              {item.tags.map(tag => <li key={tag}>{tag}</li>)}
-            </ul>
-            <div className="project-actions">
-              <a className="project-action primary-project-action" href={`/plugins/${item.slug}`} aria-label={`View ${item.title}`}>
-                View plugin <ArrowRight size={15} aria-hidden="true" />
-              </a>
-            </div>
-          </div>
-        </li>)}
-      </ul> : <p>Try a different search or category.</p>}
+          </section>
+        })}
+      </div>
+
     </div>
   </ProjectLayout>
 }

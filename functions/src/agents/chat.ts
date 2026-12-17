@@ -12,6 +12,7 @@ import {siteContext} from "../context/site.js";
 import {contributeContext} from "../tools/contribute.js";
 import type {ContributionDraft} from "../tools/contribute.js";
 import {loadSitePage, loadSitePageTool} from "../tools/load-site-page.js";
+import {searchPlugins, searchPluginsTool} from "../tools/search-plugins.js";
 import {readSharedLinks, shareLinksTool} from "../tools/share-links.js";
 import type {ChatLink} from "../tools/share-links.js";
 
@@ -124,6 +125,8 @@ export const chat = onCall<unknown>({
       ].join("\n\n");
       const input: OpenAI.Responses.ResponseInput = [...conversation];
       let remainingLoads = sitemap.length ? maxPageLoads : 0;
+      let remainingPluginSearches = 2;
+      let pluginIndex: Promise<unknown> | undefined;
       let canDraft = true;
       let canShareLinks = sitemap.length > 0;
       for (;;) {
@@ -135,6 +138,7 @@ export const chat = onCall<unknown>({
           input,
           tools: [
             ...(remainingLoads ? [loadSitePageTool] : []),
+            ...(remainingPluginSearches ? [searchPluginsTool] : []),
             ...(canDraft ? [contributeContext.tool] : []),
             ...(canShareLinks ? [shareLinksTool] : []),
           ],
@@ -166,6 +170,11 @@ export const chat = onCall<unknown>({
             }
             remainingLoads--;
             output = await loadSitePage(sitemap, call.arguments);
+          } else if (call.name === searchPluginsTool.name &&
+            remainingPluginSearches > 0) {
+            remainingPluginSearches--;
+            pluginIndex ??= siteContext.readPluginIndex().catch(() => null);
+            output = searchPlugins(await pluginIndex, call.arguments);
           } else if (call.name === contributeContext.tool.name && canDraft) {
             canDraft = false;
             contributionDraft = contributeContext.readDraft(call.arguments);

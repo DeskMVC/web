@@ -19,7 +19,7 @@ let openai: OpenAI | undefined;
  * @return {object} The validated contribution.
  */
 function readContribution(data: unknown) {
-  const {submissionId, type, title, details, page} = (data ?? {}) as
+  const {submissionId, type, title, details, page, tags} = (data ?? {}) as
     Record<string, unknown>;
   if (typeof submissionId !== "string" ||
     !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
@@ -43,8 +43,13 @@ function readContribution(data: unknown) {
     !/^\/(?!\/)[^?#\\\s]*$/.test(page)) {
     throw new HttpsError("invalid-argument", "Invalid contribution page.");
   }
+  if (tags !== undefined && (type !== "Feature request" ||
+    !Array.isArray(tags) || tags.length !== 1 || tags[0] !== "plugin")) {
+    throw new HttpsError("invalid-argument", "Invalid contribution tag.");
+  }
   return {
     submissionId, type, title: title.trim(), details: details.trim(), page,
+    ...(tags === undefined ? {} : {tags: ["plugin"]}),
   };
 }
 
@@ -74,7 +79,8 @@ export const contribute = onCall<unknown>({
       snapshot.get("type") !== contribution.type ||
       snapshot.get("title") !== contribution.title ||
       snapshot.get("details") !== contribution.details ||
-      snapshot.get("page") !== contribution.page) {
+      snapshot.get("page") !== contribution.page ||
+      snapshot.get("tags")?.[0] !== contribution.tags?.[0]) {
       throw new HttpsError("already-exists", "That submission ID is in use.");
     }
     return {id: issue.id, note: snapshot.get("note") as string};

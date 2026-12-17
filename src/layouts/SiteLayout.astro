@@ -82,6 +82,12 @@ const structuredData = !noindex && path === canonicalPath && siteStructuredData(
     <script>
       import { trackPageView } from '../analytics'
 
+      const root = document.documentElement
+      document.addEventListener('pointerdown', () => root.setAttribute('data-pointer-focus', ''), { capture: true })
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Tab') root.removeAttribute('data-pointer-focus')
+      }, { capture: true })
+
       const path = location.pathname.replace(/\/+$/, '') || '/'
       trackPageView(document.querySelector('meta[name="robots"][content="noindex"]') ? '/404' : path, document.title)
       if (path === '/architecture' && !location.hash) {

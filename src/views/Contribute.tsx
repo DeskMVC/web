@@ -98,7 +98,7 @@ function ContributionList({ pendingRevision, onVote, focusVote }: {
       {items.map(item => <li key={item.id}>
         <div className="contribution-entry">
           <div className="contribution-entry-copy">
-            <p className="contribution-meta">{item.type}{!approvedIds.has(item.id) ? ' · Pending review' : item.own ? ' · Yours' : ''}</p>
+            <p className="contribution-meta">{item.type}{item.tags?.includes('plugin') ? ' · plugin' : ''}{!approvedIds.has(item.id) ? ' · Pending review' : item.own ? ' · Yours' : ''}</p>
             <h3>{item.title}</h3>
             {item.details && <p className="contribution-details">{item.details}</p>}
           </div>
@@ -128,9 +128,10 @@ function ContributionList({ pendingRevision, onVote, focusVote }: {
   </section>
 }
 
-export function Contribute({ uid, draft, formRevision = 0, onSubmitted }: {
+export function Contribute({ uid, draft, pluginProposalTitle, formRevision = 0, onSubmitted }: {
   uid?: string
   draft?: ContributionDraft
+  pluginProposalTitle?: string
   formRevision?: number
   onSubmitted?: () => void
 }) {
@@ -168,7 +169,8 @@ export function Contribute({ uid, draft, formRevision = 0, onSubmitted }: {
         </section>
       </div>
       <div>
-        <ContributionForm key={formRevision} draft={draft}
+        <ContributionForm key={`${pluginProposalTitle !== undefined}-${formRevision}`} draft={draft}
+          pluginProposalTitle={pluginProposalTitle}
           onSubmitted={() => {
             setPendingRevision(revision => revision + 1)
             onSubmitted?.()

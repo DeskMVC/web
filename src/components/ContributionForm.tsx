@@ -7,21 +7,25 @@ const submissionError = 'We couldn’t submit your contribution. Please try agai
 
 const emptyFields = { type: contributionTypes[0], title: '', details: '' }
 
-export function ContributionForm({ draft, onSubmitted }: {
+export function ContributionForm({ draft, pluginProposalTitle, onSubmitted }: {
   draft?: ContributionDraft
+  pluginProposalTitle?: string
   onSubmitted: () => void
 }) {
   const submission = useRef<{ id: string; page: string }>(undefined)
   const titleInput = useRef<HTMLInputElement>(null)
   const [submitting, setSubmitting] = useState(false)
   const [feedback, setFeedback] = useState<{ note: string; error?: boolean }>()
-  const [fields, setFields] = useState(() => draft
+  const pluginProposal = pluginProposalTitle !== undefined
+  const [fields, setFields] = useState(() => pluginProposal
+    ? { ...emptyFields, title: pluginProposalTitle }
+    : draft
     ? { type: draft.type, title: draft.title, details: draft.body }
     : emptyFields)
 
   useEffect(() => {
-    if (draft) titleInput.current?.focus({ preventScroll: true })
-  }, [draft])
+    if (draft || pluginProposal) titleInput.current?.focus({ preventScroll: true })
+  }, [draft, pluginProposal])
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -46,6 +50,7 @@ export function ContributionForm({ draft, onSubmitted }: {
         title,
         details: fields.details,
         page,
+        ...(pluginProposal ? { tags: ['plugin'] } : {}),
       })
       trackEvent('contribution_submitted', { contribution_type: fields.type })
       setFields(emptyFields)
@@ -68,11 +73,12 @@ export function ContributionForm({ draft, onSubmitted }: {
       setFeedback(undefined)
     }}>
       <label htmlFor="contribution-type">Contribution type</label>
-      <select id="contribution-type" name="type" disabled={submitting} value={fields.type}
+      <select id="contribution-type" name="type" disabled={submitting || pluginProposal} value={fields.type}
         onChange={event => setFields({ ...fields, type: event.target.value })}>
         {contributionTypes.map(option => <option key={option}>{option}</option>)}
       </select>
-      <label htmlFor="contribution-title">What do you want to do?</label>
+      {pluginProposal && <p>Tag <code>plugin</code></p>}
+      <label htmlFor="contribution-title">{pluginProposal ? 'What plugin would you like to see?' : 'What do you want to do?'}</label>
       <input id="contribution-title" ref={titleInput} name="title" type="text" maxLength={100} required disabled={submitting}
         value={fields.title} onChange={event => setFields({ ...fields, title: event.target.value })} />
       <label htmlFor="contribution-details">Add any additional details (optional)</label>

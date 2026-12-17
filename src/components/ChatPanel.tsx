@@ -8,6 +8,7 @@ import './ChatPanel.css'
 
 const cursorKey = (uid: string) => `deskmvc.chat.cursor.${uid}`
 const maxGuestTurns = 5
+const agentName = 'DeskMVC Knowledge Agent'
 const messageTime = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' })
 
 function readCursor(uid: string): ChatCursor | undefined {
@@ -109,6 +110,8 @@ export function ChatPanel({ open, onContribute }: {
   const visibleMessages = messages.filter(message => !cursor || followsCursor(message.cursor, cursor))
     .filter((message, index, rows) => message.kind !== 'progress' ||
       (sending && !pending.length && index === rows.length - 1))
+  const displayedMessages = [...visibleMessages, ...pending]
+  const empty = displayedMessages.length === 0 && !sending
   const reading = visibleMessages[visibleMessages.length - 1]?.kind === 'progress'
   const lastVisible = visibleMessages[visibleMessages.length - 1]?.cursor
   const guestLimitReached = session?.isGuest && (limitedGuest === session.uid ||
@@ -184,16 +187,30 @@ export function ChatPanel({ open, onContribute }: {
     }
   }
 
-  return <div id="chat-panel" className="chat-view" hidden={!open}>
-      <div className="chat-transcript" ref={transcript} role="log" aria-label="Chat messages">
-        {[...visibleMessages, ...pending].map(message => {
+  const connectionStatus = connectionError ? <div className="chat-status" role="status">
+    <p>Chat could not connect.</p>
+    <button type="button" onClick={() => setAttempt(value => value + 1)}>Retry</button>
+  </div> : !session ? <p className="chat-status" role="status">Loading chat…</p> : null
+  const errorMessage = sendError && <p className="chat-error" role="alert">{sendError}</p>
+
+  return <div id="chat-panel" className="chat-view" data-empty={empty ? '' : undefined} hidden={!open}>
+      {empty && <div className="chat-welcome">
+        <div className="chat-welcome-brand">
+          <img src={logo} alt="" width={28} height={28} />
+          <span>{agentName}</span>
+        </div>
+        <h2>Ask us anything about DeskMVC</h2>
+        <p>We can help you get started, choose a plugin, or build your first desktop app.</p>
+      </div>}
+      <div className="chat-transcript" ref={transcript} role="log" aria-label="Chat messages" hidden={empty}>
+        {displayedMessages.map(message => {
           const time = message.cursor && new Date(message.cursor.seconds * 1000)
           const draft = message.role === 'assistant' ? message.contributionDraft : undefined
           const links = message.role === 'assistant' ? message.links : undefined
           return <div className="chat-message" data-role={message.role} key={message.clientMessageId ?? message.id}>
             <div className="chat-message-meta">
               {message.role === 'assistant' && <img src={logo} alt="" width={24} height={24} />}
-              <span className="chat-message-author">{message.role === 'user' ? 'You' : 'DeskMVC Knowledge Agent'}</span>
+              <span className="chat-message-author">{message.role === 'user' ? 'You' : agentName}</span>
               {time && <time dateTime={time.toISOString()}>{messageTime.format(time)}</time>}
             </div>
             <div className="prose chat-message-body">
@@ -212,11 +229,7 @@ export function ChatPanel({ open, onContribute }: {
             </footer>}
           </div>
         })}
-        {connectionError ? <div className="chat-status">
-          <p>Chat could not connect.</p>
-          <button type="button" onClick={() => setAttempt(value => value + 1)}>Retry</button>
-        </div> : !session ? <p className="chat-status">Loading chat…</p> :
-          null}
+        {!empty && connectionStatus}
         {sending && !reading && <p className="chat-status">Waiting for a reply…</p>}
       </div>
       {guestLimitReached && <section className="chat-account-prompt" aria-labelledby="chat-account-title">
@@ -229,12 +242,12 @@ export function ChatPanel({ open, onContribute }: {
           </button>
         </div>
       </section>}
-      {sendError && <p className="chat-error" role="alert">{sendError}</p>}
+      {!empty && errorMessage}
       <form className="chat-compose" onSubmit={send}>
-        <button className="chat-icon-button" type="button" aria-label="Reset transcript" title="Reset transcript"
+        {!empty && <button className="chat-icon-button" type="button" aria-label="Reset transcript" title="Reset transcript"
           disabled={!session || !lastVisible || sending || pending.length > 0} onClick={resetTranscript}>
           <RotateCcw size={18} aria-hidden="true" />
-        </button>
+        </button>}
         <div className="chat-prompt">
           <textarea ref={prompt} aria-label="Your question" placeholder="Type your question…" maxLength={2000}
             rows={2} value={draft} disabled={guestLimitReached} onChange={event => setDraft(event.target.value)}
@@ -250,5 +263,9 @@ export function ChatPanel({ open, onContribute }: {
           </button>
         </div>
       </form>
+      {empty && <div className="chat-empty-feedback">
+        {connectionStatus}
+        {errorMessage}
+      </div>}
     </div>
 }

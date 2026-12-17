@@ -5,9 +5,12 @@ import { Contribute } from './Contribute'
 
 export function ContributionPage() {
   const [uid, setUid] = useState<string>()
+  const [pluginProposalTitle, setPluginProposalTitle] = useState<string>()
   const [form, setForm] = useState<{ draft?: ContributionDraft; revision: number }>({ revision: 0 })
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    if (params.get('tag') === 'plugin') setPluginProposalTitle((params.get('title') ?? '').trim().slice(0, 100))
     let active = true
     let unsubscribe: (() => void) | undefined
     import('../firebaseAccount').then(({ watchChatUser }) => {
@@ -37,7 +40,7 @@ export function ContributionPage() {
     }
   }, [])
 
-  return <Contribute uid={uid} draft={form.draft} formRevision={form.revision}
+  return <Contribute uid={uid} draft={form.draft} pluginProposalTitle={pluginProposalTitle} formRevision={form.revision}
     onSubmitted={() => setForm(previous => previous.revision === form.revision
       ? { revision: previous.revision }
       : previous)} />

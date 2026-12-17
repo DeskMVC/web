@@ -1,4 +1,4 @@
-import Markdown from 'react-markdown'
+import Markdown, { type UrlTransform } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { CodeBlock, type CodeLanguage } from './CodeBlock'
 
@@ -9,14 +9,21 @@ const languages: ReadonlyMap<string, CodeLanguage> = new Map([
   ['language-typescript', 'typescript'],
   ['language-tsx', 'tsx'],
   ['language-bash', 'bash'],
+  ['language-sh', 'bash'],
+  ['language-shell', 'bash'],
   ['language-css', 'css'],
   ['language-json', 'json'],
 ])
 
-export function DocsMarkdown({ children, appearance }: { children: string; appearance?: 'chat' }) {
+export function DocsMarkdown({ children, appearance, urlTransform }: {
+  children: string
+  appearance?: 'chat'
+  urlTransform?: UrlTransform
+}) {
   return <Markdown
     remarkPlugins={[remarkGfm]}
     skipHtml={appearance === 'chat'}
+    urlTransform={urlTransform}
     components={{
       pre({ node, children: block, ...props }) {
         const code = node?.children[0]

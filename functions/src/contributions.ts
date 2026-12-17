@@ -24,12 +24,15 @@ function isContributionId(id: unknown): id is string {
  * @return {object} The public contribution.
  */
 function publicContribution(issue: DocumentSnapshot, votes: number) {
+  const tags = issue.get("tags");
+  const isPlugin = Array.isArray(tags) && tags.includes("plugin");
   return {
     type: issue.get("type") as string,
     title: issue.get("title") as string,
     details: (issue.get("details") as string | undefined) ?? "",
     createdAt: issue.get("createdAt"),
     votes,
+    ...(isPlugin ? {tags: ["plugin"]} : {}),
   };
 }
 

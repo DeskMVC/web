@@ -1,6 +1,6 @@
 Connect Electron to Amazon DynamoDB with the AWS SDK for JavaScript v3. Keep the document client in a DeskMVC main-process model and pass only the records your React view needs through a controller.
 
-This integration uses the AWS SDK directly. The earlier `@deskmvc/db-dynamodb` package is absent from the current DeskMVC Core plugin catalog.
+This guide uses the AWS SDK directly. See the [DeskMVC DynamoDB plugin](/plugins/db-dynamodb) for the package example and its current status.
 
 ## Install and configure the SDK
 

@@ -10,7 +10,9 @@ import { ContributionPage } from '../views/ContributionPage'
 import { Docs, docTopics, packages, packageUrl } from '../views/Docs'
 import { ExampleProject, Examples, examples, exampleSearchTitles } from '../views/Examples'
 import { Home } from '../views/Home'
-import { Plugins, plugins } from '../views/Plugins'
+import HomeIntegrations from '../components/HomeIntegrations.astro'
+import { Plugins } from '../views/Plugins'
+import { pluginEntries, plugins } from '../views/pluginCatalog'
 import { PluginDetail } from '../views/PluginDetail'
 import { integrationGuides } from '../views/pluginGuides'
 import { SitePolicy, sitePolicies } from '../views/SitePolicies'
@@ -46,6 +48,7 @@ const topic = isDocs ? docTopics.find(item => item.slug === (slug ?? 'introducti
 const entry = isDocs ? packages.find(item => packageUrl(item) === path) : undefined
 const example = section === 'examples' ? examples.find(([, , id]) => id === slug) : undefined
 const plugin = section === 'plugins' ? plugins.find(item => item.slug === slug) : undefined
+if (plugin?.status === 'archive') return Astro.redirect('/plugins', 301)
 const integration = plugin && integrationGuides[plugin.slug]
 const post = section === 'blog' ? posts.find(item => item.slug === slug) : undefined
 const policy = sitePolicies.find(item => item.path === path)
@@ -107,11 +110,12 @@ const article = post ? { type: 'BlogPosting' as const, date: post.date } :
   topic || entry || plugin || example ? { type: 'TechArticle' as const } : undefined
 ---
 <SiteLayout {path} {title} {description} {canonicalPath} {article}>
-  {isHome && <Home client:load />}
+  {path === '/' && <Home client:load><HomeIntegrations /></Home>}
+  {isHome && path !== '/' && <Home client:load />}
   {isDocs && <Fragment set:html={docsHtml} />}
   {path === '/examples' && <Examples />}
   {example && <ExampleProject {example} />}
-  {path === '/plugins' && <Plugins client:load />}
+  {path === '/plugins' && <Plugins client:load entries={pluginEntries} />}
   {plugin && <PluginDetail {plugin} />}
   {section === 'blog' && <Blog {post} archive={isArchive} />}
   {path === '/contribute' && <ContributionPage client:load />}
