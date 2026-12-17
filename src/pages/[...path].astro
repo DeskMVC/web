@@ -97,7 +97,7 @@ if (isDocs) {
   docsHtml = $.html()
 }
 
-const title = path === '/docs' ? indexMetadata[path][0] : post?.title ?? topic?.searchTitle ?? topic?.title ?? (entry && `${entry.name} API reference`) ?? (example && (exampleSearchTitles[example[2]] ?? example[1])) ?? integration?.title ?? plugin?.title ??
+const title = path === '/docs' ? indexMetadata[path][0] : post?.title ?? topic?.searchTitle ?? topic?.title ?? (entry && `${entry.name} API reference`) ?? (example && (exampleSearchTitles[example[2]] ?? example[1])) ?? plugin?.title ??
   policy?.title ?? indexMetadata[path]?.[0]
 const postIntro = post && load(renderToStaticMarkup(createElement(Markdown, { children: post.intro })), {}, false).text()
 const summary = (postIntro || entry?.description || example?.[3] || integration?.description || plugin?.description ||
